@@ -1,0 +1,376 @@
+/* ========================================================================= */
+/* CARDS                                                                     */
+/* ========================================================================= */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-subtitle {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ========================================================================= */
+/* BUTTONS                                                                   */
+/* ========================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform 100ms ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-sage-tint);
+  color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+  background: #CFD9CA;
+}
+
+.btn-outline {
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-danger {
+  background: var(--accent-danger);
+  color: var(--text-on-accent);
+}
+
+.btn-danger:hover {
+  background: var(--accent-danger-hover);
+}
+
+.btn-danger-outline {
+  background: var(--bg-input);
+  border: 1px solid var(--accent-danger-border);
+  color: var(--accent-danger);
+}
+
+.btn-danger-outline:hover {
+  background: var(--accent-danger-soft);
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* ========================================================================= */
+/* FORM CONTROLS                                                             */
+/* ========================================================================= */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.input,
+.select {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--accent-primary);
+}
+
+/* ========================================================================= */
+/* TOGGLE SWITCH                                                             */
+/* ========================================================================= */
+.toggle {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: #DCD8CE;
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  transition: transform var(--transition-fast);
+}
+
+.toggle.is-on {
+  background: var(--accent-primary);
+}
+
+.toggle.is-on::after {
+  transform: translateX(18px);
+}
+
+/* ========================================================================= */
+/* BADGES & PILLS                                                            */
+/* ========================================================================= */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.badge-sage {
+  background: var(--bg-sage-tint);
+  color: var(--accent-primary);
+}
+
+.badge-neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.badge-danger {
+  background: var(--accent-danger-soft);
+  color: var(--accent-danger);
+}
+
+/* ========================================================================= */
+/* POPOVER (Account Switcher & Notifications)                                */
+/* ========================================================================= */
+.popover-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.popover-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.popover-panel {
+  position: fixed;
+  top: 72px;
+  right: 32px;
+  width: 290px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 12px;
+  pointer-events: auto;
+  animation: popIn 140ms ease;
+}
+
+@media (max-width: 960px) {
+  .popover-panel {
+    right: 16px;
+    top: 66px;
+  }
+}
+
+.popover-header {
+  padding: 4px 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+}
+
+.popover-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.account-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background var(--transition-fast);
+}
+
+.account-option:hover {
+  background: var(--bg-subtle);
+}
+
+.account-option.is-active {
+  background: var(--bg-sage-soft);
+}
+
+/* ========================================================================= */
+/* MODALS & BOTTOM SHEETS                                                    */
+/* ========================================================================= */
+.overlay-root {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--shadow-overlay);
+  z-index: 80;
+  padding: 20px;
+}
+
+.overlay-root.is-open {
+  display: flex;
+}
+
+.overlay-root.is-sheet {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  animation: popIn 160ms ease;
+}
+
+.overlay-root.is-sheet .modal-card {
+  max-width: 520px;
+  border-radius: 24px 24px 0 0;
+  padding-bottom: 28px;
+}
+
+.sheet-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: #DCD8CE;
+  margin: -10px auto 16px;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+}
+
+.modal-close-btn:hover {
+  background: var(--bg-sage-tint);
+}
+
+/* ========================================================================= */
+/* TOAST NOTIFICATIONS                                                       */
+/* ========================================================================= */
+.toast-root {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--text-primary);
+  color: #FFFFFF;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  animation: popIn 160ms ease;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Placeholder Scaffold Card */
+.scaffold-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}

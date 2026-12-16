@@ -1,0 +1,393 @@
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+}
+
+/* ========================================================================= */
+/* DESKTOP SIDEBAR                                                           */
+/* ========================================================================= */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--bg-nav);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 20;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 6px 24px;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.brand-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.nav-section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 12px 6px;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 14px;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.nav-item.is-active {
+  background: var(--bg-sage-tint);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-default);
+}
+
+/* ========================================================================= */
+/* MAIN COLUMN & TOPBAR                                                      */
+/* ========================================================================= */
+.main-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  min-height: var(--topbar-height);
+  padding: 18px 32px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-canvas);
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+
+.topbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  width: fit-content;
+}
+
+.topbar-back:hover {
+  color: var(--accent-primary);
+}
+
+.topbar-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.topbar-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.icon-circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.icon-circle-btn:hover {
+  background: var(--bg-sage-soft);
+  border-color: var(--border-strong);
+}
+
+.icon-circle-btn .notif-dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-danger);
+  border: 1.5px solid var(--bg-surface);
+}
+
+.account-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.account-pill-btn:hover {
+  background: var(--bg-sage-soft);
+  border-color: var(--border-strong);
+}
+
+.account-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-sage-tint);
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.account-meta {
+  text-align: left;
+  line-height: 1.2;
+}
+
+.account-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.account-role {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.page-content {
+  flex: 1;
+  padding: 8px 32px 36px;
+  max-width: 1440px;
+  width: 100%;
+}
+
+/* ========================================================================= */
+/* MOBILE BOTTOM NAVIGATION (Hidden on Desktop)                              */
+/* ========================================================================= */
+.bottom-nav {
+  display: none;
+}
+
+/* ========================================================================= */
+/* MEMBER MODE (No Sidebar / No Bottom Nav)                                  */
+/* ========================================================================= */
+.app-shell.is-member .sidebar,
+.app-shell.is-member .bottom-nav {
+  display: none !important;
+}
+
+.app-shell.is-member .page-content {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 18px 110px;
+}
+
+/* ========================================================================= */
+/* RESPONSIVE BREAKPOINTS                                                    */
+/* ========================================================================= */
+@media (max-width: 960px) {
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .topbar-title {
+    font-size: 19px;
+  }
+
+  .topbar-subtitle {
+    display: none;
+  }
+
+  .account-meta {
+    display: none;
+  }
+
+  .account-pill-btn {
+    padding: 4px;
+  }
+
+  .page-content {
+    padding: 16px 18px calc(var(--bottom-nav-height) + 24px);
+  }
+
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--bottom-nav-height);
+    background: var(--bg-nav);
+    border-top: 1px solid var(--border-default);
+    padding: 8px 6px 10px;
+    z-index: 30;
+  }
+
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .bottom-nav-pill {
+    width: 52px;
+    height: 30px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    color: var(--accent-primary);
+    transition: background var(--transition-fast);
+  }
+
+  .bottom-nav-item.is-active {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .bottom-nav-item.is-active .bottom-nav-pill {
+    background: var(--bg-sage-tint);
+  }
+
+  /* ========================================================================= */
+/* COMPACT ICON-ONLY SIDEBAR (CCTV Page Only)                                */
+/* ========================================================================= */
+.app-shell.is-sidebar-compact .sidebar {
+  width: 82px;
+  padding: 20px 10px;
+  align-items: center;
+}
+
+.app-shell.is-sidebar-compact .sidebar-brand {
+  padding: 0 0 22px;
+  justify-content: center;
+}
+
+.app-shell.is-sidebar-compact .sidebar-brand > div:last-child,
+.app-shell.is-sidebar-compact .nav-item span {
+  display: none;
+}
+
+.app-shell.is-sidebar-compact .nav-section-label {
+  font-size: 9px;
+  padding: 8px 0 6px;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.app-shell.is-sidebar-compact .nav-list {
+  align-items: center;
+  width: 100%;
+}
+
+.app-shell.is-sidebar-compact .nav-item {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+}
+
+.app-shell.is-sidebar-compact .sidebar-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+}

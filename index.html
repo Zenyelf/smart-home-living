@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home — Smart Living System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/dashboard.css" />
+  <link rel="stylesheet" href="./css/dashboard.css" />
+  <link rel="stylesheet" href="./css/cctv.css" />
+  <link rel="stylesheet" href="./css/rooms.css" />
+  <link rel="stylesheet" href="./css/room-form.css" />
+  <link rel="stylesheet" href="./css/family-access.css" />
+  <link rel="stylesheet" href="./css/energy.css" />
+  <link rel="stylesheet" href="./css/settings.css" />
+  <link rel="stylesheet" href="./css/lockdown.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Guardian Desktop Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation"></aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header id="topbar" class="topbar"></header>
+      <main id="page-content" class="page-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation (Guardian only) -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Mobile Navigation"></nav>
+  </div>
+
+  <!-- Overlay Roots -->
+  <div id="modal-root" class="overlay-root" aria-hidden="true"></div>
+  <div id="popover-root" class="popover-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

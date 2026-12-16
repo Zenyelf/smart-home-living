@@ -391,3 +391,14 @@
   align-items: center;
 }
 }
+
+/* Signed out: only the login / register card */
+.app-shell.is-signed-out .sidebar,
+.app-shell.is-signed-out .topbar,
+.app-shell.is-signed-out .bottom-nav {
+  display: none !important;
+}
+
+.app-shell.is-signed-out .page-content {
+  margin: 0 auto;
+}

@@ -2,8 +2,10 @@ import './drag-scroll.js';
 import { icons } from './icons.js';
 import { store } from './store.js';
 import { getCurrentRoute, navigate } from './router.js';
-import { openAccountSwitcher, openNotificationsPopover } from './ui.js';
+import { openMemberMenu, openNotificationsPopover } from './ui.js';
 
+import * as loginPage from './pages/login.js';
+import * as welcomePage from './pages/welcome.js';
 import * as addDevicePage from './pages/add-device.js';
 import * as roomFormPage from './pages/room-form.js';
 import * as dashboardPage from './pages/dashboard.js';
@@ -19,6 +21,8 @@ import * as inviteMemberPage from './pages/invite-member.js';
 import * as nightModePage from './pages/night-mode.js';
 
 const ROUTES = {
+  'login': loginPage,
+  welcome: welcomePage,
   'night-mode': nightModePage,
   'invite-member': inviteMemberPage,
   'add-device': addDevicePage,
@@ -117,6 +121,8 @@ function renderSidebar(activeRoute) {
       ? 'rooms'
       : activeRoute === 'invite-member'
       ? 'family-access'
+      : activeRoute === 'login'
+      ? 'settings'
       : activeRoute;
 
   sidebarEl.innerHTML = `
@@ -176,6 +182,8 @@ function renderBottomNav(activeRoute) {
       ? 'rooms'
       : activeRoute === 'invite-member'
       ? 'family-access'
+      : activeRoute === 'login'
+      ? 'settings'
       : activeRoute;
 
   bottomNavEl.innerHTML = tabs
@@ -193,6 +201,7 @@ function renderBottomNav(activeRoute) {
 function renderTopbar(pageMeta) {
   const account = store.getActiveAccount();
   const hasUnread = store.getState().notifications.some((n) => n.unread);
+  const isLoggedIn = store.getState().isLoggedIn !== false;
 
   topbarEl.innerHTML = `
     <div class="topbar-left">
@@ -211,28 +220,25 @@ function renderTopbar(pageMeta) {
         ${hasUnread ? '<span class="notif-dot"></span>' : ''}
       </button>
 
-      <button class="account-pill-btn" id="btn-account-switcher" aria-label="Switch Account">
-        <span class="account-avatar">${account.initials}</span>
+      <button class="account-pill-btn" id="btn-profile-nav" aria-label="${isLoggedIn && account.role === 'member' ? 'Account menu' : 'Account Settings'}">
+        <span class="account-avatar">${isLoggedIn ? account.initials : '?'}</span>
         <span class="account-meta">
-          <span class="account-name" style="display:block;">${account.name}</span>
-          <span class="account-role" style="display:block;">${account.roleLabel}</span>
+          <span class="account-name" style="display:block;">${isLoggedIn ? account.name : 'Not Signed In'}</span>
+          <span class="account-role" style="display:block;">${isLoggedIn ? account.roleLabel : 'Log In'}</span>
         </span>
-        ${icons.chevronDown}
       </button>
     </div>
   `;
 
   topbarEl.querySelector('#btn-notifications').onclick = () => openNotificationsPopover();
-  topbarEl.querySelector('#btn-account-switcher').onclick = () =>
-    openAccountSwitcher((acc) => {
-      if (acc.role === 'member') {
-        navigate('member');
-      } else if (getCurrentRoute() === 'member') {
-        navigate('dashboard');
-      } else {
-        renderApp();
-      }
-    });
+  topbarEl.querySelector('#btn-profile-nav').onclick = () => {
+    // Members can't open Settings, so the pill gives them a small menu instead
+    if (isLoggedIn && account.role === 'member') {
+      openMemberMenu();
+      return;
+    }
+    navigate(isLoggedIn ? 'settings' : 'login');
+  };
 }
 
 function renderApp() {
@@ -242,12 +248,34 @@ function renderApp() {
   document.documentElement.dataset.theme = state.settings.appearance === 'dark' ? 'dark' : 'light';
   appEl.classList.toggle('is-member', account.role === 'member');
 
+  // No menus until there is a signed-in user with a home
+  appEl.classList.toggle('is-signed-out', !state.isLoggedIn || !state.activeHomeId);
+
+  // Wait for Firebase before deciding, so a refresh keeps the current page
+  if (!store.sessionReady) {
+    contentEl.innerHTML = '<p class="text-muted" style="text-align:center;margin-top:80px;">Connecting…</p>';
+    return;
+  }
+
   let route = getCurrentRoute();
-  if (account.role === 'member') {
+  if (!state.isLoggedIn) {
+    route = 'login'; // signed out: every address leads here
+  } else if (!state.activeHomeId) {
+    route = 'welcome'; // no home yet: add one or join one
+  } else if (route === 'welcome') {
+    // allowed: adding or joining another home
+  } else if (account.role === 'member') {
     route = 'member';
-  } else if (!ROUTES[route] || route === 'member') {
+  } else if (!ROUTES[route] || route === 'member' || route === 'login') {
     route = 'dashboard';
   }
+
+  // Keep the address bar in step with the page actually shown
+  if (route !== getCurrentRoute()) {
+    history.replaceState(null, '', `#/${route}`);
+  }
+  // Don't redraw these forms while someone is typing in them
+  if ((route === 'login' || route === 'welcome') && route === lastRoute) return;
 
   appEl.classList.toggle('is-sidebar-compact', route === 'cctv');
 

@@ -5,10 +5,25 @@ import {
   setDoc,
   onSnapshot
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+const auth = getAuth(app);
+
+// Passwords are handled by Firebase Authentication only. They are never put in
+// Firestore. The signed-in session is remembered by the browser.
+export const signUpWithEmail = (email, password) => createUserWithEmailAndPassword(auth, email, password);
+export const signInWithEmail = (email, password) => signInWithEmailAndPassword(auth, email, password);
+export const signOutUser = () => signOut(auth);
+export const watchAuth = (onUser) => onAuthStateChanged(auth, onUser);
 
 const STATE_DOC_REF = doc(db, 'households', 'rumah-utama');
 

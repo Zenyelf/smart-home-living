@@ -1,5 +1,7 @@
 import { icons } from '../icons.js';
 import { openModal, closeModal, showToast } from '../ui.js';
+import { navigate } from '../router.js';
+import { setAuthMode } from './login.js';
 
 export const meta = {
   title: 'Settings',
@@ -7,7 +9,6 @@ export const meta = {
 };
 
 let homeDropdownOpen = false;
-let isSignedOut = false;
 
 // Local UI-only state for non-functional preference controls
 const uiPrefs = {
@@ -38,7 +39,7 @@ function openEditProfileModal(account, store) {
         <div>
           <h2 class="card-title" style="font-size:19px;">Edit Profile</h2>
           <p class="text-muted" style="font-size:12.5px;margin-top:3px;">
-            Update your display name and email address.
+            Update your display name. Your email is your login and can't be changed here.
           </p>
         </div>
 
@@ -49,7 +50,7 @@ function openEditProfileModal(account, store) {
 
         <div class="field">
           <label class="field-label" for="edit-prof-email">Email Address</label>
-          <input id="edit-prof-email" class="input" type="email" value="${account.email}" />
+          <input id="edit-prof-email" class="input" type="email" value="${account.email}" readonly />
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:6px;">
@@ -81,119 +82,9 @@ function openEditProfileModal(account, store) {
   });
 }
 
-function openAuthModal(initialMode, store, onDone) {
-  let mode = initialMode; // 'login' | 'register'
-
-  const renderModalBody = (modalEl) => {
-    const isLogin = mode === 'login';
-    const body = modalEl.querySelector('#auth-modal-body');
-    body.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div>
-          <h2 class="card-title" style="font-size:20px;">${isLogin ? 'Log In to Home' : 'Create Account'}</h2>
-          <p class="text-muted" style="font-size:12.5px;margin-top:3px;">
-            ${
-              isLogin
-                ? 'Sign in with an existing household account.'
-                : 'Register a new profile to create or join a Smart Living home.'
-            }
-          </p>
-        </div>
-
-        <div class="settings-seg" style="width:100%;">
-          <button type="button" class="settings-seg-btn ${isLogin ? 'is-active' : ''}" data-auth-tab="login" style="flex:1;">Log In</button>
-          <button type="button" class="settings-seg-btn ${!isLogin ? 'is-active' : ''}" data-auth-tab="register" style="flex:1;">Register</button>
-        </div>
-
-        ${
-          !isLogin
-            ? `
-          <div class="field">
-            <label class="field-label" for="auth-name">Full Name</label>
-            <input id="auth-name" class="input" type="text" placeholder="e.g. Jayson" maxlength="40" />
-          </div>
-        `
-            : ''
-        }
-
-        <div class="field">
-          <label class="field-label" for="auth-email">Email Address</label>
-          <input id="auth-email" class="input" type="email" placeholder="name@gmail.com" />
-        </div>
-
-        <div class="field">
-          <label class="field-label" for="auth-pass">Password</label>
-          <input id="auth-pass" class="input" type="password" placeholder="••••••••" />
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:4px;">
-          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
-          <button type="button" class="btn btn-primary" id="btn-auth-submit">
-            ${isLogin ? 'Log In' : 'Register'}
-          </button>
-        </div>
-      </div>
-    `;
-
-    body.querySelectorAll('[data-auth-tab]').forEach((btn) => {
-      btn.onclick = () => {
-        mode = btn.dataset.authTab;
-        renderModalBody(modalEl);
-      };
-    });
-
-    body.querySelector('#btn-auth-submit').onclick = () => {
-      const email = body.querySelector('#auth-email').value.trim();
-      const pass = body.querySelector('#auth-pass').value.trim();
-      if (!email || !pass) {
-        showToast('Please enter email and password');
-        return;
-      }
-
-      if (isLogin) {
-        const state = store.getState();
-        const found = state.accounts.find((a) => a.email.toLowerCase() === email.toLowerCase());
-        isSignedOut = false;
-        if (found) {
-          store.switchAccount(found.id);
-          showToast(`Welcome back, ${found.name}!`);
-        } else {
-          showToast('Signed in to Guardian account');
-        }
-        closeModal();
-        onDone();
-      } else {
-        const name = body.querySelector('#auth-name').value.trim();
-        if (!name) {
-          showToast('Please enter your name');
-          return;
-        }
-        const newAcc = {
-          id: `acc-${Date.now()}`,
-          name,
-          email,
-          role: 'guardian',
-          roleLabel: 'Guardian · Admin',
-          initials: getInitials(name)
-        };
-        isSignedOut = false;
-        store.update((s) => {
-          s.accounts.push(newAcc);
-          s.activeAccountId = newAcc.id;
-        });
-        closeModal();
-        showToast(`Account created for ${name}`);
-        onDone();
-      }
-    };
-  };
-
-  openModal({
-    contentHtml: `<div id="auth-modal-body" style="padding-right:10px;"></div>`,
-    onMount(modalEl) {
-      renderModalBody(modalEl);
-    }
-  });
+function goToAuth(mode) {
+  setAuthMode(mode);
+  navigate('login');
 }
 
 function openAddHomeModal(store) {
@@ -246,6 +137,7 @@ function openAddHomeModal(store) {
 
 export function render(container, store) {
   const state = store.getState();
+  const isSignedOut = state.isLoggedIn === false;
   const account = store.getActiveAccount();
   const homes = state.homes || [{ id: 'home-utama', name: 'Rumah Utama', address: 'Jakarta Selatan' }];
   const activeHome = homes.find((h) => h.id === state.activeHomeId) || homes[0];
@@ -314,7 +206,7 @@ export function render(container, store) {
                 <span style="min-width:0;">
                   <span class="home-trigger-name" style="display:block;">${activeHome.name}</span>
                   <span class="home-trigger-sub" style="display:block;">
-                    ${activeHome.id === 'home-utama' ? `${roomCount} Rooms · ${deviceCount} Devices` : activeHome.address || 'Registered Home'}
+                    ${activeHome.id === state.activeHomeId ? `${roomCount} Rooms · ${deviceCount} Devices` : activeHome.address || 'Registered Home'}
                   </span>
                 </span>
               </span>
@@ -357,6 +249,7 @@ export function render(container, store) {
             ${icons.plus}
             <span>Add Home</span>
           </button>
+          <button type="button" class="btn btn-outline" id="btn-join-home">Join with code</button>
         </div>
       </section>
 
@@ -480,21 +373,20 @@ export function render(container, store) {
 
   const loginBtn = container.querySelector('#btn-open-login');
   if (loginBtn) {
-    loginBtn.onclick = () => openAuthModal('login', store, () => render(container, store));
+    loginBtn.onclick = () => goToAuth('login');
   }
 
   const registerBtn = container.querySelector('#btn-open-register');
   if (registerBtn) {
-    registerBtn.onclick = () => openAuthModal('register', store, () => render(container, store));
+    registerBtn.onclick = () => goToAuth('register');
   }
 
   container.querySelector('#btn-logout').onclick = () => {
     if (isSignedOut) {
-      openAuthModal('login', store, () => render(container, store));
+      goToAuth('login');
     } else {
-      isSignedOut = true;
+      store.logout();
       showToast('Logged out — you can Log In or Register in Profile');
-      render(container, store);
     }
   };
 
@@ -532,6 +424,8 @@ export function render(container, store) {
     };
     setTimeout(() => document.addEventListener('click', closeHomeDropdown), 0);
   }
+
+  container.querySelector('#btn-join-home').onclick = () => navigate('welcome');
 
   container.querySelector('#btn-add-home').onclick = () => {
     homeDropdownOpen = false;

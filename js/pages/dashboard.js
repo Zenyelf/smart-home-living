@@ -502,6 +502,16 @@ export function render(container, store) {
 
   const state = store.getState();
   const activeRoom = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
+  if (!activeRoom) {
+    container.innerHTML = `
+      <section class="card" style="max-width:440px;margin:32px auto;padding:28px;text-align:center;">
+        <h2 class="card-title">No rooms yet</h2>
+        <p class="text-muted" style="margin:8px 0 16px;">Add a room to start controlling devices.</p>
+        <button type="button" class="btn btn-primary" data-route="add-room">Add Room</button>
+      </section>
+    `;
+    return;
+  }
   const categories = getRoomCategories(state.devices, activeRoom.id);
 
   let activeCategory = state.selectedCategory;

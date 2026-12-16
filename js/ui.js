@@ -49,49 +49,39 @@ export function closePopover() {
   popoverRoot.innerHTML = '';
 }
 
-export function openAccountSwitcher(onSwitch) {
-  const { accounts, activeAccountId } = store.getState();
+// For family members, who have no Settings page
+export function openMemberMenu() {
+  const { homes, activeHomeId } = store.getState();
 
   popoverRoot.innerHTML = `
     <div class="popover-backdrop" data-close-popover></div>
     <div class="popover-panel" role="menu">
       <div class="popover-header">
-        <div class="popover-title">Switch Account</div>
-        <div class="text-muted" style="font-size:11.5px;">Preview Guardian or Member roles live</div>
+        <div class="popover-title">${store.getActiveAccount().name}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:4px;">
-        ${accounts
+        ${homes
           .map(
-            (acc) => `
-          <button class="account-option ${acc.id === activeAccountId ? 'is-active' : ''}" data-account-id="${acc.id}">
-            <span class="account-avatar">${acc.initials}</span>
-            <span style="flex:1;min-width:0;">
-              <span style="display:block;font-weight:600;font-size:13px;">${acc.name}</span>
-              <span style="display:block;font-size:11px;color:var(--text-muted);">${acc.roleLabel}</span>
-            </span>
-            ${acc.id === activeAccountId ? `<span style="color:var(--accent-primary);">${icons.check}</span>` : ''}
+            (home) => `
+          <button class="account-option ${home.id === activeHomeId ? 'is-active' : ''}" data-home-id="${home.id}">
+            <span style="flex:1;font-weight:600;font-size:13px;">${home.name}</span>
+            ${home.id === activeHomeId ? `<span style="color:var(--accent-primary);">${icons.check}</span>` : ''}
           </button>
         `
           )
           .join('')}
+        <button class="account-option" data-join-home>Join another home</button>
+        <button class="account-option" data-logout>Log Out</button>
       </div>
     </div>
   `;
 
   popoverRoot.onclick = (e) => {
-    if (e.target.closest('[data-close-popover]')) {
-      closePopover();
-      return;
-    }
-    const btn = e.target.closest('[data-account-id]');
-    if (btn) {
-      const id = btn.dataset.accountId;
-      store.switchAccount(id);
-      closePopover();
-      const acc = store.getActiveAccount();
-      showToast(`Switched to ${acc.name} (${acc.role === 'guardian' ? 'Guardian' : 'Member'})`);
-      if (typeof onSwitch === 'function') onSwitch(acc);
-    }
+    const home = e.target.closest('[data-home-id]');
+    if (home) store.update((s) => (s.activeHomeId = home.dataset.homeId));
+    if (e.target.closest('[data-join-home]')) window.location.hash = '#/welcome';
+    if (e.target.closest('[data-logout]')) store.logout();
+    if (e.target.closest('button, [data-close-popover]')) closePopover();
   };
 }
 

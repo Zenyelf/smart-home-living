@@ -87,7 +87,7 @@ function openInviteSentModal(invite) {
 
         <h2 class="card-title" style="font-size:21px;">Invite Sent!</h2>
         <p class="invite-sent-desc">
-          We’ve sent an invitation to <strong>${invite.email}</strong>
+          Send code <strong>${invite.code}</strong> to <strong>${invite.email}</strong>
           to join your home as a <strong>${invite.role}</strong>.
         </p>
 
@@ -114,6 +114,8 @@ function openInviteSentModal(invite) {
 export function render(container, store) {
   const state = store.getState();
   const pendingInvites = state.pendingInvites || [];
+  // Forget a QR code that was used, cancelled, or belongs to another home
+  if (!pendingInvites.some((i) => i.id === activeInvite?.id)) activeInvite = null;
 
   let selectedRole = 'Guardian';
 
@@ -239,7 +241,7 @@ export function render(container, store) {
             ${
               activeInvite.role === 'Guardian'
                 ? `<span class="qr-security-pill">Guardian verification required · Expires in 24h</span>`
-                : `<span class="qr-meta-note">Email link &amp; code sent to ${activeInvite.email} · Expires in 24 hours</span>`
+                : `<span class="qr-meta-note">Send this code to ${activeInvite.email} yourself · Expires in 24 hours</span>`
             }
           `
               : `<span class="qr-meta-note">Codes expire automatically after 24 hours for security.</span>`
@@ -320,7 +322,8 @@ export function render(container, store) {
       email,
       role: selectedRole,
       code,
-      status: 'Pending'
+      status: 'Pending',
+      expiresAt: Date.now() + 24 * 60 * 60 * 1000
     };
 
     activeInvite = newInvite;

@@ -1,22 +1,14 @@
-import { saveCloudState, subscribeCloudState } from './firebase.js';
+import {
+  saveCloudState,
+  subscribeCloudState,
+  signUpWithEmail,
+  signInWithEmail,
+  signOutUser,
+  watchAuth
+} from './firebase.js';
+import { toCloud, toView, commitView, addHome, acceptInvite } from './households.js';
 
-// What this browser is looking at. Never synced, so each device keeps its own.
-const LOCAL_ONLY_KEYS = [
-  'activeAccountId',
-  'activeHomeId',
-  'selectedRoomId',
-  'selectedCategory',
-  'selectedDeviceIds',
-  'editingRoomId'
-];
 const SAVE_DELAY_MS = 400; // groups rapid changes into one write
-
-// The synced part of the state, without `undefined` values (Firestore rejects them)
-function sharedPart(state) {
-  const copy = JSON.parse(JSON.stringify(state));
-  [...LOCAL_ONLY_KEYS, 'updatedAt'].forEach((key) => delete copy[key]);
-  return copy;
-}
 
 // Same text for same data, whatever order Firestore returns the keys in
 function fingerprint(value) {
@@ -30,6 +22,7 @@ function fingerprint(value) {
 const DEFAULT_STATE = {
   activeHomeId: 'home-utama',
   activeAccountId: 'acc-guardian',
+  isLoggedIn: false,
   selectedRoomId: 'living-room',
   selectedCategory: 'Lighting',
   selectedDeviceIds: {}, // Key: `${roomId}::${category}` -> deviceId
@@ -202,11 +195,18 @@ const DEFAULT_STATE = {
 class Store {
   constructor() {
     this.listeners = new Set();
-    this.state = structuredClone(DEFAULT_STATE);
+    this.cloud = toCloud(DEFAULT_STATE); // everything saved, for all homes
+    this.userId = null;
+    this.homeId = null;
+    this.state = toView(this.cloud, null, null); // what the pages see
 
     this.cloudReady = false; // wait for server snapshot before writing
     this.cloudFingerprint = '';
     this.saveTimer = null;
+    this.signedInUser = null; // waiting to be matched with a profile
+    this.pendingName = '';
+    this.sessionReady = false; // false until we know whether someone is signed in
+    watchAuth((user) => this.handleAuth(user));
     subscribeCloudState((remote) => this.applyCloudState(remote));
     window.addEventListener('pagehide', () => this.flushCloudSave());
   }
@@ -215,34 +215,120 @@ class Store {
     this.cloudReady = true;
     if (!remote) {
       this.scheduleCloudSave(); // empty database: seed with DEFAULT_STATE
+      this.syncSession();
       return;
     }
     if (this.saveTimer) return; // a newer local change is queued to write
 
-    const shared = sharedPart(remote);
-    this.cloudFingerprint = fingerprint(shared);
-    const merged = { ...this.state, ...shared };
-    if (fingerprint(merged) === fingerprint(this.state)) return;
+    this.cloud = toCloud(remote);
+    const { updatedAt, ...saved } = remote;
+    this.cloudFingerprint = fingerprint(saved);
 
-    this.state = merged;
-    this.listeners.forEach((fn) => fn(this.state));
+    const before = fingerprint(this.state);
+    const me = this.me();
+    if (me && !me.memberships[this.homeId]) this.homeId = this.defaultHome(me);
+    this.state = toView(this.cloud, this.userId, this.homeId, this.state);
+    if (fingerprint(this.state) !== before) this.emit();
+
+    this.scheduleCloudSave(); // writes back only if the layout was upgraded
+    this.syncSession();
+  }
+
+  me() {
+    return this.cloud.accounts.find((a) => a.id === this.userId);
+  }
+
+  defaultHome(account) {
+    if (account.memberships[account.lastHomeId]) return account.lastHomeId;
+    return Object.keys(account.memberships)[0] || null;
+  }
+
+  handleAuth(user) {
+    this.signedInUser = user;
+    if (user) {
+      this.syncSession();
+      return;
+    }
+    this.sessionReady = true;
+    this.userId = null;
+    this.homeId = null;
+    this.state = toView(this.cloud, null, null);
+    this.emit();
+  }
+
+  // Match the signed-in email with a profile, creating one (with no home) for a
+  // new user. Needs the cloud copy, so it may run later.
+  syncSession() {
+    const user = this.signedInUser;
+    if (!user || !this.cloudReady) return;
+    this.signedInUser = null;
+
+    const email = user.email.toLowerCase();
+    let account = this.cloud.accounts.find((a) => a.email.toLowerCase() === email);
+    if (!account) {
+      const name = this.pendingName || email.split('@')[0];
+      account = {
+        id: `acc-${user.uid}`,
+        name,
+        email: user.email,
+        initials: name.split(/\s+/).slice(0, 2).map((p) => p[0].toUpperCase()).join(''),
+        memberships: {}
+      };
+      this.cloud.accounts.push(account);
+    }
+    this.pendingName = '';
+    this.userId = account.id;
+    this.sessionReady = true;
+    this.openHome(this.defaultHome(account));
+  }
+
+  openHome(homeId) {
+    this.homeId = homeId;
+    if (homeId) this.me().lastHomeId = homeId;
+    const fresh = { selectedCategory: this.state.selectedCategory, selectedRoomId: this.cloud.homeData[homeId]?.rooms[0]?.id };
+    this.state = toView(this.cloud, this.userId, homeId, fresh);
+    this.scheduleCloudSave();
+    this.emit();
+  }
+
+  createHome(name, address) {
+    commitView(this.cloud, this.state, this.userId, this.homeId);
+    const home = { id: `home-${Date.now()}`, name, address };
+    addHome(this.cloud, this.userId, home);
+    this.openHome(home.id);
+  }
+
+  // Returns the joined home, or null if no invite matches
+  joinHome(code) {
+    commitView(this.cloud, this.state, this.userId, this.homeId);
+    const homeId = acceptInvite(this.cloud, this.userId, code);
+    if (!homeId) return null;
+    this.openHome(homeId);
+    return this.cloud.homes.find((h) => h.id === homeId);
+  }
+
+  login(email, password) {
+    return signInWithEmail(email, password);
+  }
+
+  register(name, email, password) {
+    this.pendingName = name;
+    return signUpWithEmail(email, password);
   }
 
   scheduleCloudSave() {
     if (!this.cloudReady) return;
-    if (!this.saveTimer && fingerprint(sharedPart(this.state)) === this.cloudFingerprint) return;
+    if (!this.saveTimer && fingerprint(this.cloud) === this.cloudFingerprint) return;
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.flushCloudSave(), SAVE_DELAY_MS);
   }
 
   flushCloudSave() {
-    if (!this.saveTimer && this.cloudFingerprint) return;
+    if (!this.saveTimer || !this.cloudReady) return;
     clearTimeout(this.saveTimer);
     this.saveTimer = null;
-    if (!this.cloudReady) return;
-    const shared = sharedPart(this.state);
-    this.cloudFingerprint = fingerprint(shared);
-    saveCloudState(shared);
+    this.cloudFingerprint = fingerprint(this.cloud);
+    saveCloudState(this.cloud);
   }
 
   subscribe(fn) {
@@ -251,7 +337,17 @@ class Store {
   }
 
   notify() {
+    commitView(this.cloud, this.state, this.userId, this.homeId);
+    const next = this.state.activeHomeId;
+    if (next !== this.homeId && this.me()?.memberships[next]) {
+      this.openHome(next); // the page switched homes
+      return;
+    }
     this.scheduleCloudSave();
+    this.emit();
+  }
+
+  emit() {
     this.listeners.forEach((fn) => fn(this.state));
   }
 
@@ -260,14 +356,14 @@ class Store {
   }
 
   getActiveAccount() {
-    return this.state.accounts.find((a) => a.id === this.state.activeAccountId) || this.state.accounts[0];
+    return (
+      this.state.accounts.find((a) => a.id === this.state.activeAccountId) ||
+      { id: null, name: '', email: '', initials: '?', role: 'guardian', roleLabel: '' } // signed out
+    );
   }
 
-  switchAccount(accountId) {
-    const target = this.state.accounts.find((a) => a.id === accountId);
-    if (!target) return;
-    this.state.activeAccountId = accountId;
-    this.notify();
+  logout() {
+    return signOutUser();
   }
 
   markNotificationsRead() {
@@ -347,8 +443,8 @@ class Store {
   }
 
   resetDemoData() {
-    this.state = structuredClone(DEFAULT_STATE);
-    this.notify();
+    this.cloud = toCloud(DEFAULT_STATE);
+    this.openHome(this.me() ? this.defaultHome(this.me()) : null);
   }
 }
 

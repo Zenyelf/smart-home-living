@@ -741,3 +741,22 @@
     border-radius: 12px;
   }
 }
+
+/* Phones: Remove moves to the bottom so the member name box has room */
+.access-remove-bottom {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  #btn-remove-member {
+    display: none;
+  }
+
+  .access-remove-bottom {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 18px;
+    padding: 12px 14px;
+  }
+}

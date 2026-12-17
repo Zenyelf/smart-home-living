@@ -263,6 +263,12 @@ export function render(container, store) {
         })
         .join('')}
     </div>
+
+    ${
+      canRemoveSelected
+        ? `<button type="button" class="btn btn-danger-outline access-remove-bottom" id="btn-remove-member-mobile">Remove ${activeMember.name} from this home</button>`
+        : ''
+    }
   `;
 
   // + Invite Member modal
@@ -344,8 +350,8 @@ export function render(container, store) {
     showToast(`Saved access settings for ${activeMember.name}`);
   };
 
-  const removeBtn = container.querySelector('#btn-remove-member');
-  if (removeBtn) {
+  // One button beside Save (desktop) and one at the bottom of the page (phones)
+  container.querySelectorAll('#btn-remove-member, #btn-remove-member-mobile').forEach((removeBtn) => {
     removeBtn.onclick = () => {
       openModal({
         contentHtml: `
@@ -380,5 +386,5 @@ export function render(container, store) {
         }
       });
     };
-  }
+  });
 }

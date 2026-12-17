@@ -619,3 +619,240 @@
   justify-content: center;
   margin-top: 6px;
 }
+
+/* ========================================================================= */
+/* MOBILE ADD / EDIT ROOM (<= 960px)                                         */
+/* ========================================================================= */
+@media (max-width: 960px) {
+  .room-form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .room-form-card {
+    padding: 18px 16px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+
+  .form-section-title {
+    font-size: 16px;
+  }
+
+  .icon-picker-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .icon-option-btn {
+    border-radius: 12px;
+  }
+
+  .icon-option-btn span {
+    display: none;
+  }
+
+  .photo-dropzone {
+    padding: 22px 16px;
+    border-radius: 14px;
+  }
+
+  /* Bottom Cancel + Create Room buttons side-by-side */
+  .room-form-actions,
+  .form-actions-bar {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .room-form-actions .btn,
+  .form-actions-bar .btn {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+
+  /* Edit Room: Room Photo preview + Change Photo button */
+  .edit-room-photo-preview {
+    height: 118px;
+    border-radius: 14px;
+  }
+
+  /* Connected Devices header & compact rows */
+  .connected-devices-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .connected-devices-header .btn {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .connected-device-row {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .connected-device-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  /* Edit Device & Delete Device bottom-sheet buttons */
+  .edit-dev-actions,
+  .delete-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.65fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .edit-dev-actions .btn,
+  .delete-modal-actions .btn {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+}
+
+/* ========================================================================= */
+/* MOBILE ADD NEW DEVICE: SCAN & MANUAL SPLIT (<= 960px)                     */
+/* ========================================================================= */
+.add-dev-mobile-banner,
+.add-dev-manual-trigger-row,
+.add-dev-back-scan {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  /* Toggle between Scan and Manual screens */
+  .add-device-grid.is-mobile-scan .add-device-manual-card {
+    display: none;
+  }
+
+  .add-device-grid.is-mobile-manual .add-device-scan-card {
+    display: none;
+  }
+
+  /* Strip outer card chrome on mobile so it matches Figma's clean canvas */
+  .add-device-scan-card,
+  .add-device-manual-card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 14px;
+  }
+
+  .add-dev-desktop-head {
+    display: none;
+  }
+
+  .add-dev-mobile-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+  }
+
+  .add-dev-banner-icon {
+    color: var(--accent-primary);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* The banner's Wi-Fi icon shakes together with the radar while scanning */
+  .add-device-scan-card:has(.scan-radar-stage.is-scanning) .add-dev-banner-icon {
+    animation: radarVibrate 0.34s linear infinite;
+  }
+
+  .add-dev-banner-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .add-dev-banner-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .add-dev-manual-trigger-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: -18px;
+    position: relative;
+    z-index: 5;
+  }
+
+  #btn-enter-manually {
+    padding: 7px 14px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .add-dev-back-scan {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    width: fit-content;
+    padding: 2px 0;
+  }
+
+  .add-device-scan-card .rescan-wrap {
+    justify-content: flex-end;
+  }
+
+  .add-device-manual-card .form-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .add-device-manual-card .form-actions-row .btn {
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+  }
+}
+
+/* Mobile scan screen: only the device list scrolls, so RESCAN stays in view */
+@media (max-width: 960px) {
+  .add-device-scan-card .nearby-devices-list {
+    /* grows on taller screens, never below about two devices */
+    max-height: clamp(128px, calc(100dvh - 640px), 245px);
+    overscroll-behavior: contain;
+  }
+}
+
+/* Shorter phones also get a smaller radar */
+@media (max-width: 960px) and (max-height: 800px) {
+  .add-device-scan-card .scan-radar-stage {
+    zoom: 0.72;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 700px) {
+  .add-device-scan-card .scan-radar-stage {
+    zoom: 0.56;
+  }
+}

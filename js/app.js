@@ -1,4 +1,6 @@
 import './drag-scroll.js';
+import { playEnter, keepChangesSmooth } from './transitions.js';
+import { renderSosBanner } from './sos-banner.js';
 import { icons } from './icons.js';
 import { store } from './store.js';
 import { getCurrentRoute, navigate } from './router.js';
@@ -6,6 +8,7 @@ import { openMemberMenu, openNotificationsPopover } from './ui.js';
 
 import * as loginPage from './pages/login.js';
 import * as welcomePage from './pages/welcome.js';
+import * as deviceControlPage from './pages/device-control.js';
 import * as addDevicePage from './pages/add-device.js';
 import * as roomFormPage from './pages/room-form.js';
 import * as dashboardPage from './pages/dashboard.js';
@@ -23,6 +26,7 @@ import * as nightModePage from './pages/night-mode.js';
 const ROUTES = {
   'login': loginPage,
   welcome: welcomePage,
+  'device-control': deviceControlPage,
   'night-mode': nightModePage,
   'invite-member': inviteMemberPage,
   'add-device': addDevicePage,
@@ -46,6 +50,7 @@ const contentEl = document.getElementById('page-content');
 const bottomNavEl = document.getElementById('bottom-nav');
 
 let lastRoute = null;
+keepChangesSmooth(contentEl);
 
 /**
  * Capture scrollTop & scrollLeft of any scrolled container inside `root`
@@ -115,7 +120,7 @@ function renderSidebar(activeRoute) {
   ];
 
   const activeKey =
-    activeRoute === 'lockdown' || activeRoute === 'night-mode' || activeRoute === 'cctv'
+    activeRoute === 'lockdown' || activeRoute === 'night-mode' || activeRoute === 'cctv' || activeRoute === 'device-control'
       ? 'dashboard'
       : activeRoute === 'add-room' || activeRoute === 'edit-room' || activeRoute === 'add-device'
       ? 'rooms'
@@ -129,7 +134,7 @@ function renderSidebar(activeRoute) {
     <div class="sidebar-brand">
       <div class="brand-mark">${icons.logoHome}</div>
       <div>
-        <div class="brand-title">Home</div>
+        <div class="brand-title">Luma</div>
         <div class="brand-subtitle">Smart Living System</div>
       </div>
     </div>
@@ -176,7 +181,7 @@ function renderBottomNav(activeRoute) {
   ];
 
   const activeKey =
-    activeRoute === 'lockdown' || activeRoute === 'night-mode' || activeRoute === 'cctv'
+    activeRoute === 'lockdown' || activeRoute === 'night-mode' || activeRoute === 'cctv' || activeRoute === 'device-control'
       ? 'dashboard'
       : activeRoute === 'add-room' || activeRoute === 'edit-room' || activeRoute === 'add-device'
       ? 'rooms'
@@ -257,6 +262,8 @@ function renderApp() {
     return;
   }
 
+  renderSosBanner();
+
   let route = getCurrentRoute();
   if (!state.isLoggedIn) {
     route = 'login'; // signed out: every address leads here
@@ -265,7 +272,8 @@ function renderApp() {
   } else if (route === 'welcome') {
     // allowed: adding or joining another home
   } else if (account.role === 'member') {
-    route = 'member';
+    // Members get their own dashboard, plus device control, cameras and settings
+    if (!['dashboard', 'device-control', 'settings', 'cctv'].includes(route)) route = 'dashboard';
   } else if (!ROUTES[route] || route === 'member' || route === 'login') {
     route = 'dashboard';
   }
@@ -278,6 +286,10 @@ function renderApp() {
   if ((route === 'login' || route === 'welcome') && route === lastRoute) return;
 
   appEl.classList.toggle('is-sidebar-compact', route === 'cctv');
+  appEl.classList.toggle('is-mobile-detail', route === 'device-control');
+  // The member screens have no sidebar or top bar (Settings keeps the top bar to get back)
+  const isMember = state.isLoggedIn && account.role === 'member';
+  document.body.classList.toggle('is-member-role', isMember && ['dashboard', 'device-control'].includes(route));
 
   const isSameRoute = route === lastRoute;
   const savedScroll = isSameRoute ? captureScrollPositions(contentEl) : null;
@@ -285,13 +297,14 @@ function renderApp() {
   const pageModule = ROUTES[route] || dashboardPage;
   renderSidebar(route);
   renderBottomNav(route);
-  renderTopbar(pageModule.meta);
+  renderTopbar(isMember && ['settings', 'cctv'].includes(route) ? { ...pageModule.meta, backTo: 'dashboard' } : pageModule.meta);
   pageModule.render(contentEl, store);
 
   if (isSameRoute) {
     restoreScrollPositions(contentEl, savedScroll);
   } else {
     window.scrollTo(0, 0);
+    playEnter(contentEl);
   }
 
   lastRoute = route;

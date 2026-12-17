@@ -9,6 +9,7 @@ export const meta = {
 };
 
 let homeDropdownOpen = false;
+let outsideClickListener = null;
 
 // Local UI-only state for non-functional preference controls
 const uiPrefs = {
@@ -136,6 +137,9 @@ function openAddHomeModal(store) {
 }
 
 export function render(container, store) {
+  // Only ever keep one "click outside" listener; old ones would redraw Settings over other pages
+  document.removeEventListener('click', outsideClickListener);
+
   const state = store.getState();
   const isSignedOut = state.isLoggedIn === false;
   const account = store.getActiveAccount();
@@ -416,13 +420,16 @@ export function render(container, store) {
 
   if (homeDropdownOpen) {
     const closeHomeDropdown = (e) => {
-      if (!e.target.closest('.home-dropdown-wrap')) {
-        homeDropdownOpen = false;
-        document.removeEventListener('click', closeHomeDropdown);
-        render(container, store);
-      }
+      if (e.target.closest('.home-dropdown-wrap')) return;
+      homeDropdownOpen = false;
+      document.removeEventListener('click', closeHomeDropdown);
+      // Redraw only if Settings is still the page on screen
+      if (container.querySelector('.home-dropdown-wrap')) render(container, store);
     };
-    setTimeout(() => document.addEventListener('click', closeHomeDropdown), 0);
+    outsideClickListener = closeHomeDropdown;
+    setTimeout(() => {
+      if (outsideClickListener === closeHomeDropdown) document.addEventListener('click', closeHomeDropdown);
+    }, 0);
   }
 
   container.querySelector('#btn-join-home').onclick = () => navigate('welcome');

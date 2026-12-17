@@ -1050,3 +1050,626 @@
   transition: width 220ms ease;
 }
 }
+
+.mobile-cat-icon {
+  display: none;
+}
+
+.mode-card-mobile-icon {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Hide desktop right-hand panel on mobile (opens as its own page instead) */
+  .dash-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .intensity-panel {
+    display: none;
+  }
+
+  /* Reorder top section: Weather + Modes row FIRST, Reminder card SECOND */
+  .dash-top-row {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 14px;
+  }
+
+  /* 3-column compact strip: Weather | Lockdown | Night Mode */
+  .weather-modes-col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .modes-row {
+    display: contents;
+  }
+
+  .weather-card {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    gap: 4px;
+    min-height: 112px;
+  }
+
+  .weather-graphic {
+    width: auto;
+    height: auto;
+  }
+
+  .weather-info {
+    text-align: center;
+  }
+
+  .weather-graphic svg {
+    width: 44px;
+    height: 36px;
+  }
+
+  .weather-city {
+    font-size: 11px;
+  }
+
+  .weather-temp {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+
+  .weather-label {
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+
+  .mode-card {
+    padding: 12px;
+    min-height: 112px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mode-card-title {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .mode-card-sub {
+    font-size: 10px;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  .mode-card-footer {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-config-link {
+    display: none;
+  }
+
+  .mode-card-mobile-icon {
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-primary);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  /* Compact Reminder card */
+  .reminder-card {
+    padding: 16px;
+  }
+
+  .reminder-list {
+    max-height: 168px;
+  }
+
+  /* My Rooms section */
+  .rooms-panel {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    gap: 12px;
+  }
+
+  .rooms-panel-header #btn-edit-rooms {
+    display: none;
+  }
+
+  .rooms-lower-split {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .room-preview-card {
+    padding: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .room-preview-header {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .room-preview-header .badge {
+    display: none;
+  }
+
+  .room-preview-title {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+
+  .room-preview-media {
+    height: 175px;
+    border-radius: 18px;
+  }
+
+  .room-preview-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, transparent 48%);
+    pointer-events: none;
+  }
+
+  /* 2-column mobile device category cards */
+  .room-devices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .device-tile {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 14px;
+  }
+
+  .device-tile-visual,
+  .device-tile .wifi-badge {
+    display: none;
+  }
+
+  .mobile-cat-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    color: var(--text-primary);
+  }
+
+  .device-tile-top {
+    align-items: center;
+  }
+
+  .device-tile-name {
+    font-size: 14px;
+  }
+
+  .device-tile-brand {
+    font-size: 11.5px;
+  }
+
+  /* Mobile Device Control Full Page (Light intensity, AC, Speaker, etc.) */
+  .app-shell.is-mobile-detail .topbar {
+    display: none;
+  }
+}
+
+/* ========================================================================= */
+/* MOBILE DEVICE CONTROL PAGE                                                */
+/* ========================================================================= */
+.mobile-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 16px;
+}
+
+.mobile-detail-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.mobile-detail-back:hover {
+  background: var(--bg-subtle);
+}
+
+.mobile-detail-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  flex: 1;
+}
+
+.mobile-detail-card {
+  padding: 18px 16px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ========================================================================= */
+/* MOBILE MEMBER UI                                                          */
+/* ========================================================================= */
+.member-dash {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* fills the screen even with few devices, so the SOS button is always below it */
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Top Profile Header */
+.member-profile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.member-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.member-avatar-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2.5px solid var(--accent-primary);
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.member-profile-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.member-home-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 2px 0 -4px;
+}
+
+/* Horizontal Room Carousel (Active stands out, others dimmed) */
+.member-rooms-carousel {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+}
+
+.member-rooms-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.member-room-slide {
+  flex: 0 0 74%;
+  scroll-snap-align: start;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: opacity 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+
+.member-room-slide.is-dimmed {
+  opacity: 0.52;
+  transform: scale(0.96);
+  box-shadow: none;
+}
+
+.member-room-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+  border-color: var(--accent-primary);
+}
+
+.member-room-slide-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.member-room-slide-media {
+  width: 100%;
+  height: 136px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #DFDCD1;
+  display: grid;
+  place-items: center;
+}
+
+.member-room-slide-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Member Devices Container (2-Column Grid) */
+.member-devices-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  padding: 14px;
+}
+
+.member-devices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.member-device-card {
+  background: #FAF9F5;
+  border: 1px solid var(--border-default);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 168px;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.member-device-card:active {
+  transform: scale(0.98);
+}
+
+.member-device-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.member-device-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: #EFECE3;
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.member-device-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-device-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.member-wifi-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #E2E8DF;
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+}
+
+.member-device-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.member-device-brand {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Fixed Bottom Emergency SOS Bar (Hold 2s) */
+.member-sos-dock {
+  /* sits at the end of the page, so it is reached by scrolling down */
+  padding: 12px 0 env(safe-area-inset-bottom, 0px);
+  display: flex;
+  justify-content: center;
+}
+
+.member-sos-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 508px;
+  background: #C9513D;
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 8px 20px rgba(201, 81, 61, 0.28);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* Smooth 2-second hold fill animation */
+.member-sos-progress {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: rgba(128, 22, 10, 0.45);
+  pointer-events: none;
+  transition: width 0ms linear;
+}
+
+.member-sos-btn.is-holding .member-sos-progress {
+  width: 100%;
+  transition: width 2000ms linear;
+}
+
+.member-sos-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.member-sos-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.member-sos-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.member-sos-sub {
+  font-size: 12px;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.member-sos-pill {
+  position: relative;
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Emergency Sent Overlay */
+.sos-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.sos-modal-icon {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #F8E2DE;
+  border: 1.5px solid #EDC4BD;
+  color: #C9513D;
+  display: grid;
+  place-items: center;
+}
+
+.sos-modal-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #C9513D;
+  border: 2.5px solid var(--bg-surface);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+.sos-notified-pill {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #EFECE3;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sos-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.sos-modal-actions .btn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+/* A lone button uses the full width */
+.sos-modal-actions .btn:only-child {
+  grid-column: 1 / -1;
+}
+
+.member-cctv-btn {
+  width: 100%;
+  margin-top: 8px;
+}

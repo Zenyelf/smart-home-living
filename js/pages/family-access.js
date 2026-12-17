@@ -107,7 +107,12 @@ function openInviteMemberModal(store) {
   });
 }
 
+// Only ever keep one "click outside" listener; old ones would redraw this page over other pages
+let outsideClickListener = null;
+
 export function render(container, store) {
+  document.removeEventListener('click', outsideClickListener);
+
   const state = store.getState();
 
   // Default to the first Family Member (e.g. Grandma (Oma)) if none selected yet
@@ -123,8 +128,15 @@ export function render(container, store) {
   const activeMember =
     state.accounts.find((a) => a.id === selectedMemberId) || state.accounts[0];
 
+  const canRemoveSelected =
+  store.isCurrentHomeOwner() && activeMember.id !== state.activeAccountId;
+
   container.innerHTML = `
     <div class="access-page-bar">
+      <div class="access-mobile-heading">
+        <h2 class="access-mobile-title">Access Settings</h2>
+        <p class="access-mobile-sub">Control device access per member.</p>
+      </div>
       <button type="button" class="btn btn-primary btn-pill" id="btn-invite-member">
         ${icons.plus}
         <span>Invite Member</span>
@@ -184,6 +196,11 @@ export function render(container, store) {
 
       <div class="member-save-group">
         ${hasUnsavedChanges ? `<span class="unsaved-badge">Unsaved changes</span>` : ''}
+        ${
+          canRemoveSelected
+            ? `<button type="button" class="btn btn-danger-outline" id="btn-remove-member">Remove</button>`
+            : ''
+        }
         <button type="button" class="btn btn-primary" id="btn-save-access">Save Changes</button>
       </div>
     </section>
@@ -272,13 +289,16 @@ export function render(container, store) {
   // Close dropdown on outside click
   if (dropdownOpen) {
     const closeDropdown = (e) => {
-      if (!e.target.closest('.member-dropdown-wrap')) {
-        dropdownOpen = false;
-        document.removeEventListener('click', closeDropdown);
-        render(container, store);
-      }
+      if (e.target.closest('.member-dropdown-wrap')) return;
+      dropdownOpen = false;
+      document.removeEventListener('click', closeDropdown);
+      // Redraw only if this page is still on screen
+      if (container.querySelector('.member-dropdown-wrap')) render(container, store);
     };
-    setTimeout(() => document.addEventListener('click', closeDropdown), 0);
+    outsideClickListener = closeDropdown;
+    setTimeout(() => {
+      if (outsideClickListener === closeDropdown) document.addEventListener('click', closeDropdown);
+    }, 0);
   }
 
   // Toggle entire room on/off
@@ -323,4 +343,42 @@ export function render(container, store) {
     });
     showToast(`Saved access settings for ${activeMember.name}`);
   };
+
+  const removeBtn = container.querySelector('#btn-remove-member');
+  if (removeBtn) {
+    removeBtn.onclick = () => {
+      openModal({
+        contentHtml: `
+          <div class="delete-modal-body">
+            <div class="delete-modal-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </div>
+            <h2 class="card-title" style="font-size:18px;">Remove ${activeMember.name}?</h2>
+            <p class="text-muted" style="font-size:13px;line-height:1.5;">
+              This will revoke their ${activeMember.role === 'guardian' ? 'Guardian' : 'Family Member'} access to this home immediately.
+            </p>
+            <div class="delete-modal-actions">
+              <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+              <button type="button" class="btn btn-danger" id="btn-confirm-remove-member">Remove</button>
+            </div>
+          </div>
+        `,
+        onMount(modalEl) {
+          modalEl.querySelector('#btn-confirm-remove-member').onclick = () => {
+            const removedName = activeMember.name;
+            const ok = store.removeMember(activeMember.id);
+            closeModal();
+            if (ok) {
+              selectedMemberId = null;
+              draftAllowedSet = null;
+              hasUnsavedChanges = false;
+              showToast(`Removed ${removedName} from this home`);
+            } else {
+              showToast('Only the home owner can remove members');
+            }
+          };
+        }
+      });
+    };
+  }
 }

@@ -1,6 +1,7 @@
+import { openLiveView } from './cctv.js';
 import { icons, getRoomIconSvg } from '../icons.js';
 import { navigate } from '../router.js';
-import { showToast } from '../ui.js';
+import { openModal, closeModal, showToast } from '../ui.js';
 
 export const meta = {
   title: 'Good Morning! 👋',
@@ -14,7 +15,7 @@ function formatClock() {
   return now.toTimeString().slice(0, 8);
 }
 
-function renderDeviceArtwork(variant, isOn) {
+export function renderDeviceArtwork(variant, isOn) {
   const glow = isOn ? 'opacity="1"' : 'opacity="0.22"';
   switch (variant) {
     case 'table-lamp':
@@ -97,6 +98,23 @@ function renderDeviceArtwork(variant, isOn) {
   }
 }
 
+function renderMobileCategoryIcon(category) {
+  switch (category) {
+    case 'Lighting':
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h8l2 7H6l2-7Z"/><line x1="12" y1="12" x2="12" y2="19"/><line x1="8" y1="19" x2="16" y2="19"/></svg>`;
+    case 'Humidifier':
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="3"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/></svg>`;
+    case 'Speaker':
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/></svg>`;
+    case 'Robot Vacuum':
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></svg>`;
+    case 'Air Conditioner':
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="8" rx="2"/><line x1="7" y1="11" x2="17" y2="11"/><path d="M8 17v2M12 17v2M16 17v2"/></svg>`;
+    default:
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="12" cy="12" r="3"/></svg>`;
+  }
+}
+
 function renderWeatherSvg() {
   return `
     <svg width="88" height="72" viewBox="0 0 88 72" fill="none">
@@ -171,7 +189,7 @@ function getRoomCategories(devices, roomId) {
 /**
  * Render complex device controls for the right panel
  */
-function renderComplexDeviceControls(dev) {
+export function renderComplexDeviceControls(dev) {
   if (dev.category === 'Air Conditioner') {
     const modes = ['Cool', 'Eco', 'Dry', 'Sleep'];
     const speeds = ['Low', 'Med', 'High', 'Auto'];
@@ -495,12 +513,24 @@ function renderComplexDeviceControls(dev) {
 }
 
 export function render(container, store) {
+  
   if (clockInterval) {
     clearInterval(clockInterval);
     clockInterval = null;
   }
 
   const state = store.getState();
+  const activeAccount =
+    state.accounts.find((a) => a.id === state.activeAccountId) || state.accounts[0];
+  const isMember = activeAccount?.role === 'member';
+
+  document.body.classList.toggle('is-member-role', isMember);
+
+  if (isMember) {
+    renderMemberDashboard(container, store, activeAccount);
+    return;
+  }
+
   const activeRoom = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
   if (!activeRoom) {
     container.innerHTML = `
@@ -591,6 +621,9 @@ export function render(container, store) {
                 </div>
                 <div class="mode-card-footer">
                   <button class="mode-config-link" data-route="lockdown">Configure</button>
+                  <button class="mode-card-mobile-icon" data-route="lockdown" aria-label="Configure Lockdown Mode">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  </button>
                   <button
                     class="toggle ${state.lockdownActive ? 'is-on' : ''}"
                     id="toggle-lockdown"
@@ -608,6 +641,9 @@ export function render(container, store) {
                 </div>
                 <div class="mode-card-footer">
                   <button class="mode-config-link" data-route="night-mode">Configure</button>
+                  <button class="mode-card-mobile-icon" data-route="night-mode" aria-label="Configure Night Mode">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  </button>
                   <button
                     class="toggle ${state.nightModeActive ? 'is-on' : ''}"
                     id="toggle-night"
@@ -681,6 +717,7 @@ export function render(container, store) {
                   data-select-category="${cat.category}"
                 >
                   <div class="device-tile-top">
+                    <span class="mobile-cat-icon">${renderMobileCategoryIcon(cat.category)}</span>
                     <div class="device-tile-visual">
                       ${renderDeviceArtwork(cat.variant, cat.anyOn)}
                     </div>
@@ -904,6 +941,9 @@ export function render(container, store) {
       store.update((s) => {
         s.selectedCategory = category;
       });
+      if (window.innerWidth <= 768) {
+        navigate('device-control');
+      }
     };
   });
 
@@ -1121,5 +1161,308 @@ export function render(container, store) {
       sliderEl.addEventListener('pointerup', onUp);
       sliderEl.addEventListener('pointercancel', onUp);
     });
+  });
+}
+
+function renderMemberDashboard(container, store, activeAccount) {
+  const state = store.getState();
+  const activeHome =
+    state.homes.find((h) => h.id === state.activeHomeId) || state.homes[0];
+
+  // Only devices explicitly assigned to this member
+  const allowedIds = new Set(state.permissions?.[activeAccount.id] || []);
+  const allowedDevices = state.devices.filter((d) => allowedIds.has(d.id));
+
+  // Only rooms that contain at least one assigned device
+  const accessibleRooms = state.rooms.filter((r) =>
+    allowedDevices.some((d) => d.roomId === r.id)
+  );
+
+  const activeRoom =
+    accessibleRooms.find((r) => r.id === state.selectedRoomId) ||
+    accessibleRooms[0] ||
+    null;
+
+  const roomDevices = activeRoom
+    ? allowedDevices.filter((d) => d.roomId === activeRoom.id)
+    : [];
+
+  container.innerHTML = `
+    <div class="member-dash">
+      <!-- Top Profile Bar -->
+      <header class="member-profile-bar">
+        <div class="member-profile-left" id="btn-member-profile" title="Open Settings">
+          <div class="member-avatar-ring">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          </div>
+          <div class="member-profile-name">${activeAccount.name}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-member-settings">Settings</button>
+      </header>
+
+      <!-- Active Home Name -->
+      <h2 class="member-home-title">${activeHome ? activeHome.name : 'My Home'}</h2>
+
+      <!-- Accessible Rooms Carousel -->
+      ${
+        accessibleRooms.length === 0
+          ? `<div class="card" style="padding:24px;text-align:center;color:var(--text-muted);font-size:13.5px;">
+               No rooms or devices have been assigned to your account yet. Ask a Guardian to grant access.
+             </div>`
+          : `
+            <div class="member-rooms-carousel" id="member-rooms-carousel">
+              ${accessibleRooms
+                .map((room) => {
+                  const isActive = activeRoom && room.id === activeRoom.id;
+                  return `
+                    <article
+                      class="member-room-slide ${isActive ? 'is-active' : 'is-dimmed'}"
+                      data-member-room="${room.id}"
+                    >
+                      <div class="member-room-slide-name">${room.name}</div>
+                      <div class="member-room-slide-media">
+                        ${renderRoomIllustration(room)}
+                      </div>
+                      ${
+                        room.hasCctv
+                          ? `<button type="button" class="btn btn-primary btn-sm member-cctv-btn" data-member-cctv="${room.id}">View CCTV</button>`
+                          : ''
+                      }
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <!-- Assigned Devices in Selected Room -->
+            <section class="member-devices-box">
+              <div class="member-devices-grid">
+                ${roomDevices
+                  .map(
+                    (dev) => `
+                  <article class="member-device-card" data-member-open-dev="${dev.id}" data-member-cat="${dev.category}">
+                    <div class="member-device-top">
+                      <div class="member-device-art">
+                        ${
+                          dev.photo
+                            ? `<img src="${dev.photo}" alt="${dev.name}" />`
+                            : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`
+                        }
+                      </div>
+                      <div class="member-device-controls">
+                        <button
+                          type="button"
+                          class="toggle ${dev.isOn ? 'is-on' : ''}"
+                          data-member-toggle-dev="${dev.id}"
+                          role="switch"
+                          aria-checked="${dev.isOn}"
+                          aria-label="Toggle ${dev.name}"
+                        ></button>
+                        <span class="member-wifi-badge" aria-hidden="true">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="member-device-name">${dev.name}</div>
+                      <div class="member-device-brand">${dev.brand || dev.category}</div>
+                    </div>
+                  </article>
+                `
+                  )
+                  .join('')}
+              </div>
+            </section>
+          `
+      }
+    </div>
+
+    <!-- Emergency SOS Bar at the end of the page (Hold 2s) -->
+    <div class="member-sos-dock">
+      <button type="button" class="member-sos-btn" id="btn-member-sos">
+        <span class="member-sos-progress" id="sos-progress-bar"></span>
+        <span class="member-sos-left">
+          <span class="member-sos-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21h14"/><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </span>
+          <span>
+            <span class="member-sos-title" style="display:block;">Emergency SOS</span>
+            <span class="member-sos-sub" style="display:block;">Alert all Guardians &amp; unlock doors</span>
+          </span>
+        </span>
+        <span class="member-sos-pill" id="sos-pill-label">Hold 2s</span>
+      </button>
+    </div>
+  `;
+
+  // Profile / Settings navigation
+  container.querySelector('#btn-member-profile').onclick = () => navigate('settings');
+  container.querySelector('#btn-member-settings').onclick = () => navigate('settings');
+
+  // Switch active room on tap
+  container.querySelectorAll('[data-member-room]').forEach((slide) => {
+    slide.onclick = () => {
+      const roomId = slide.dataset.memberRoom;
+      store.update((s) => {
+        s.selectedRoomId = roomId;
+      });
+    };
+  });
+
+  // Watch the room's camera
+  container.querySelectorAll('[data-member-cctv]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      store.update((s) => {
+        s.selectedRoomId = btn.dataset.memberCctv;
+      });
+      openLiveView();
+      navigate('cctv');
+    };
+  });
+
+  // Toggle individual device
+  container.querySelectorAll('[data-member-toggle-dev]').forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const devId = btn.dataset.memberToggleDev;
+      store.update((s) => {
+        const d = s.devices.find((x) => x.id === devId);
+        if (d) d.isOn = !d.isOn;
+      });
+    };
+  });
+
+  // Open device control page (reuses Guardian mobile device-control view)
+  container.querySelectorAll('[data-member-open-dev]').forEach((card) => {
+    card.onclick = (e) => {
+      if (e.target.closest('button')) return;
+      const devId = card.dataset.memberOpenDev;
+      const category = card.dataset.memberCat;
+      const roomId = activeRoom?.id;
+      store.update((s) => {
+        s.selectedRoomId = roomId;
+        s.selectedCategory = category;
+        s.selectedDeviceIds = s.selectedDeviceIds || {};
+        s.selectedDeviceIds[`${roomId}::${category}`] = devId;
+      });
+      navigate('device-control');
+    };
+  });
+
+  // Hold 2 seconds for Emergency SOS -> Confirmation Modal -> Broadcast Alert
+  const sosBtn = container.querySelector('#btn-member-sos');
+  const sosPill = container.querySelector('#sos-pill-label');
+  let holdTimer = null;
+
+  const cancelHold = () => {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+    sosBtn.classList.remove('is-holding');
+    sosPill.textContent = 'Hold 2s';
+  };
+
+  const startHold = (e) => {
+    e.preventDefault();
+    if (holdTimer) return;
+    sosBtn.classList.add('is-holding');
+    sosPill.textContent = 'Holding...';
+    if (navigator.vibrate) navigator.vibrate(40);
+
+    holdTimer = setTimeout(() => {
+      cancelHold();
+      openSosConfirmModal(store, activeAccount);
+    }, 2000);
+  };
+
+  sosBtn.addEventListener('pointerdown', startHold);
+  sosBtn.addEventListener('pointerup', cancelHold);
+  sosBtn.addEventListener('pointerleave', cancelHold);
+  sosBtn.addEventListener('pointercancel', cancelHold);
+}
+
+function openSosConfirmModal(store, activeAccount) {
+  openModal({
+    contentHtml: `
+      <div class="sos-modal-body">
+        <div class="sos-modal-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21h14"/><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </div>
+        <h2 class="card-title" style="font-size:19px;">Send Emergency SOS?</h2>
+        <p class="text-muted" style="font-size:13px;line-height:1.5;max-width:300px;">
+          This will immediately notify everyone in this home and unlock exterior doors for quick access.
+        </p>
+        <div class="sos-modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="button" class="btn btn-danger" id="btn-confirm-sos">Confirm SOS</button>
+        </div>
+      </div>
+    `,
+    onMount(modalEl) {
+      modalEl.querySelector('#btn-confirm-sos').onclick = () => {
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const alertId = `sos-${Date.now()}`;
+
+        // Broadcast to Firestore so every user in this home gets notified
+        store.update((s) => {
+          s.lockdownActive = false;
+          s.notifications = s.notifications || [];
+          s.notifications.unshift({
+            id: alertId,
+            active: true, // shows the red banner until cancelled or marked safe
+            fromId: activeAccount.id,
+            fromName: activeAccount.name,
+            title: `🚨 Emergency SOS from ${activeAccount.name}`,
+            desc: `Triggered at ${nowTime}. Doors unlocked and all household members alerted.`,
+            time: 'Just now',
+            unread: true,
+            severity: 'Alert'
+          });
+        });
+
+        closeModal();
+        openSosSentModal(store, alertId);
+      };
+    }
+  });
+}
+
+function openSosSentModal(store, alertId) {
+  const state = store.getState();
+  const notifiedNames = state.accounts
+    .filter((a) => a.id !== state.activeAccountId)
+    .map((a) => a.name)
+    .join(', ') || 'All Guardians';
+
+  openModal({
+    contentHtml: `
+      <div class="sos-modal-body">
+        <div class="sos-modal-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21h14"/><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="sos-modal-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+        </div>
+        <h2 class="card-title" style="font-size:20px;">Emergency Alert Sent!</h2>
+        <p class="text-muted" style="font-size:13px;line-height:1.45;">
+          All Guardians have been notified and doors have been unlocked.
+        </p>
+        <div class="sos-notified-pill">Notified: ${notifiedNames}</div>
+        <div class="sos-modal-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-sos-alert">Cancel Alert</button>
+        </div>
+      </div>
+    `,
+    onMount(modalEl) {
+      modalEl.querySelector('#btn-cancel-sos-alert').onclick = () => {
+        store.update((s) => {
+          s.notifications = (s.notifications || []).filter((n) => n.id !== alertId);
+        });
+        closeModal();
+        showToast('Emergency alert cancelled');
+      };
+    }
   });
 }

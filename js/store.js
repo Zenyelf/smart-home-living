@@ -6,7 +6,7 @@ import {
   signOutUser,
   watchAuth
 } from './firebase.js';
-import { toCloud, toView, commitView, addHome, acceptInvite } from './households.js';
+import { toCloud, toView, commitView, addHome, acceptInvite, removeMemberFromHome } from './households.js';
 
 const SAVE_DELAY_MS = 400; // groups rapid changes into one write
 
@@ -435,6 +435,28 @@ class Store {
     }
     this.notify();
     return this.state.nightModeActive;
+  }
+
+  isCurrentHomeOwner() {
+    const home = this.state.homes.find((h) => h.id === this.state.activeHomeId);
+    if (!home) return false;
+    const ownerId =
+      home.ownerId ||
+      this.state.accounts.find((a) => a.role === 'guardian')?.id;
+    return this.state.activeAccountId === ownerId;
+  }
+
+  removeMember(targetAccountId) {
+    const ok = removeMemberFromHome(
+      this.cloud,
+      this.state.activeAccountId,
+      this.state.activeHomeId,
+      targetAccountId
+    );
+    if (!ok) return false;
+    this.state = toView(this.cloud, this.state.activeAccountId, this.state.activeHomeId, this.state);
+    this.notify();
+    return true;
   }
 
   update(mutator) {

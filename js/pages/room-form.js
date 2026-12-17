@@ -29,6 +29,34 @@ const FLOOR_OPTIONS = [
 
 const PICKABLE_ICONS = ROOM_ICONS.slice(0, 6);
 
+// "This room has a camera" switch, used on both Add Room and Edit Room
+function cctvFieldHtml(hasCctv) {
+  return `
+    <div class="access-row">
+      <div>
+        <div class="access-name">CCTV Camera</div>
+        <div class="access-role">Turn on if this room has a camera</div>
+      </div>
+      <button
+        type="button"
+        class="toggle ${hasCctv ? 'is-on' : ''}"
+        id="toggle-room-cctv"
+        role="switch"
+        aria-checked="${hasCctv}"
+        aria-label="This room has a CCTV camera"
+      ></button>
+    </div>`;
+}
+
+function bindCctvField(container, draft) {
+  const btn = container.querySelector('#toggle-room-cctv');
+  btn.onclick = () => {
+    draft.hasCctv = !draft.hasCctv;
+    btn.classList.toggle('is-on', draft.hasCctv);
+    btn.setAttribute('aria-checked', String(draft.hasCctv));
+  };
+}
+
 export function renderAdd(container, store) {
   const state = store.getState();
 
@@ -37,6 +65,7 @@ export function renderAdd(container, store) {
     floor: '2nd Floor',
     icon: 'study',
     photo: '',
+    hasCctv: false,
     access: Object.fromEntries(
       state.accounts.map((acc) => [acc.id, acc.role === 'guardian'])
     )
@@ -94,6 +123,8 @@ export function renderAdd(container, store) {
             ).join('')}
           </div>
         </div>
+
+        ${cctvFieldHtml(draft.hasCctv)}
 
         <!-- Room Photo (Optional) -->
         <div class="field">
@@ -264,6 +295,8 @@ export function renderAdd(container, store) {
     updatePreviewMedia();
   };
 
+  bindCctvField(container, draft);
+
   container.querySelectorAll('[data-toggle-access]').forEach((btn) => {
     btn.onclick = () => {
       const accId = btn.dataset.toggleAccess;
@@ -288,7 +321,7 @@ export function renderAdd(container, store) {
         floor: draft.floor,
         icon: draft.icon,
         photo: draft.photo,
-        hasCctv: false,
+        hasCctv: draft.hasCctv,
         active: true,
         access: { ...draft.access }
       });
@@ -528,7 +561,8 @@ export function renderEdit(container, store) {
   const draft = {
     name: room.name,
     floor: room.floor || '1st Floor',
-    photo: room.photo || ''
+    photo: room.photo || '',
+    hasCctv: Boolean(room.hasCctv)
   };
 
   container.innerHTML = `
@@ -550,6 +584,8 @@ export function renderEdit(container, store) {
             ).join('')}
           </select>
         </div>
+
+        ${cctvFieldHtml(draft.hasCctv)}
 
         <div class="field">
           <span class="field-label">Room Photo</span>
@@ -643,6 +679,8 @@ export function renderEdit(container, store) {
     draft.floor = floorSelect.value;
   });
 
+  bindCctvField(container, draft);
+
   photoInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -667,6 +705,7 @@ export function renderEdit(container, store) {
         target.name = draft.name;
         target.floor = draft.floor;
         target.photo = draft.photo;
+        target.hasCctv = draft.hasCctv;
       }
     });
     showToast(`Saved changes to "${draft.name}"`);

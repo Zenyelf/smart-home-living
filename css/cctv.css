@@ -590,3 +590,495 @@
     max-height: 240px;
   }
 }
+/* ========================================================================= */
+/* MOBILE CCTV 3-SCREEN FLOW (<= 960px)                                      */
+/* ========================================================================= */
+.cctv-mobile-wrap { display: flex; flex-direction: column; gap: 14px; }
+
+.cctv-mobile-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* Screen 1: CCTV Menu */
+.cctv-mobile-hero {
+  width: 100%;
+  height: 196px;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+}
+
+.cctv-mobile-hero img,
+.cctv-mobile-hero svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cctv-mobile-cam-list { display: flex; flex-direction: column; gap: 10px; }
+
+.cctv-mobile-cam-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background var(--transition-fast);
+}
+
+.cctv-mobile-cam-row:hover { background: var(--bg-subtle); }
+
+.cctv-mobile-cam-thumb {
+  width: 84px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+}
+
+.cctv-mobile-cam-thumb img,
+.cctv-mobile-cam-thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cctv-mobile-cam-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+.cctv-mobile-cam-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 3px;
+  color: var(--text-muted);
+}
+
+.cctv-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4E9A51;
+  display: inline-block;
+}
+
+.cctv-live-text { color: #4E9A51; font-weight: 700; }
+
+/* Shared Mobile Sub-header (Screen 2 & 3) */
+.cctv-mobile-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: -4px;
+}
+
+.cctv-mobile-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.cctv-mobile-back-btn:hover { background: var(--bg-subtle); }
+
+.cctv-mobile-room-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+  flex: 1;
+}
+
+.cctv-mobile-pill-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Video Stage (Screen 2 & 3) */
+.cctv-mobile-stage {
+  position: relative;
+  width: 100%;
+  height: 224px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1B1D1B;
+  border: 1px solid var(--border-default);
+}
+
+.cctv-mobile-stage-inner { width: 100%; height: 100%; transition: transform 180ms ease; }
+
+.cctv-mobile-stage-inner img,
+.cctv-mobile-stage-inner svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cctv-mobile-clock-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1F2421;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cctv-mobile-clock-pill .rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D9534F;
+}
+
+.cctv-mobile-stage-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.cctv-mobile-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(28, 30, 28, 0.72);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+.cctv-mobile-center-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(28, 30, 28, 0.65);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+}
+
+/* Screen 2: Action Pills + POV Card */
+.cctv-mobile-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cctv-mobile-action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cctv-mobile-action-pill.is-active {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  border-color: var(--accent-primary);
+}
+
+.cctv-mobile-pov-card { padding: 18px; border-radius: 20px; }
+
+.cctv-mobile-pov-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 16px 0 8px;
+  gap: 16px;
+}
+
+/* Screen 3: Playback Timeline & Room Events */
+.cctv-mobile-playback-card,
+.cctv-mobile-events-card {
+  padding: 16px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cctv-mobile-playback-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.cctv-mobile-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 6px 8px;
+}
+
+.cctv-go-live-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cctv-mobile-events-header { display: flex; align-items: center; justify-content: space-between; }
+
+.cctv-mobile-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.cctv-event-row { display: flex; align-items: center; gap: 12px; }
+
+.cctv-event-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-sage-tint);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.cctv-event-dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.cctv-event-dot.is-warn { background: #F6ECD4; }
+.cctv-event-dot.is-warn::after { background: #C9963B; }
+.cctv-event-meta { flex: 1; min-width: 0; }
+.cctv-event-time { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.cctv-event-desc { font-size: 12px; color: var(--text-muted); }
+
+.cctv-event-play-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--accent-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mobile-ptz-wheel {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: #F4F2EC;
+  border: 1.5px solid #DDD8CC;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Subtle diagonal quadrant dividers */
+.mobile-ptz-wheel::before,
+.mobile-ptz-wheel::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 1px;
+  background: #E2DDD2;
+  pointer-events: none;
+}
+
+.mobile-ptz-wheel::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mobile-ptz-wheel::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.mobile-ptz-dir {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #3D423D;
+  z-index: 2;
+  transition: background var(--transition-fast);
+}
+
+.mobile-ptz-dir:active {
+  background: rgba(90, 107, 88, 0.14);
+}
+
+.mobile-ptz-up    { top: 8px; left: 50%; transform: translateX(-50%); }
+.mobile-ptz-down  { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.mobile-ptz-left  { left: 8px; top: 50%; transform: translateY(-50%); }
+.mobile-ptz-right { right: 8px; top: 50%; transform: translateY(-50%); }
+
+.mobile-ptz-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #FAF9F5;
+  border: 1.5px solid #DDD8CC;
+  z-index: 3;
+  transition: background var(--transition-fast);
+}
+
+.mobile-ptz-center:active {
+  background: #ECE9DF;
+}
+
+.mobile-ptz-zoom-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobile-ptz-zoom-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #F4F2EC;
+  border: 1.5px solid #DDD8CC;
+  color: #3D423D;
+  font-size: 22px;
+  font-weight: 400;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  transition: background var(--transition-fast);
+}
+
+.mobile-ptz-zoom-btn:active {
+  background: #E7E3D7;
+}
+
+.mobile-ptz-zoom-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ========================================================================= */
+/* PHONE FULL SCREEN                                                         */
+/* ========================================================================= */
+.cctv-mobile-stage.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Phone held upright: turn the picture sideways so it fills the screen */
+@media (orientation: portrait) {
+  .cctv-mobile-stage.is-expanded .cctv-mobile-stage-inner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    /* separate properties, so the zoom and pan "transform" still applies */
+    translate: -50% -50%;
+    rotate: 90deg;
+  }
+
+  /* Clock and buttons move to the corners of the sideways picture */
+  .cctv-mobile-stage.is-expanded .cctv-mobile-clock-pill {
+    top: 44px;
+    left: auto;
+    right: -12px;
+    rotate: 90deg;
+  }
+
+  .cctv-mobile-stage.is-expanded .cctv-mobile-stage-controls {
+    right: auto;
+    left: -12px;
+    bottom: 36px;
+    rotate: 90deg;
+  }
+}
+
+/* Analog pad inside the phone full screen */
+.cctv-mobile-stage .cctv-ptz-dock {
+  display: none;
+}
+
+.cctv-mobile-stage.is-expanded .cctv-ptz-dock {
+  display: flex;
+}
+
+@media (orientation: portrait) {
+  /* bottom-left of the sideways picture is the top-left of the upright phone */
+  .cctv-mobile-stage.is-expanded .cctv-ptz-dock {
+    top: 14px;
+    left: 14px;
+    bottom: auto;
+    height: 72px;
+    transform-origin: top left;
+    translate: 72px 0;
+    rotate: 90deg;
+  }
+}

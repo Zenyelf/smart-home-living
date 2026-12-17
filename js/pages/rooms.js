@@ -55,7 +55,12 @@ function openDeleteRoomModal(room, deviceCount, store) {
   });
 }
 
+// Only ever keep one "click outside" listener; old ones would redraw this page over other pages
+let outsideClickListener = null;
+
 export function render(container, store) {
+  document.removeEventListener('click', outsideClickListener);
+
   if (roomsClockInterval) {
     clearInterval(roomsClockInterval);
     roomsClockInterval = null;
@@ -65,9 +70,12 @@ export function render(container, store) {
 
   container.innerHTML = `
     <div class="rooms-page-bar">
+      <div class="rooms-mobile-heading">
+        <h2 class="rooms-mobile-title">Rooms</h2>
+        <p class="rooms-mobile-sub">Manage your home spaces and connected devices.</p>
+      </div>
       <button class="btn btn-primary btn-pill" id="btn-add-new-room">
-        ${icons.plus}
-        <span>Add New Room</span>
+        ${icons.plus} Add New Room
       </button>
     </div>
 
@@ -212,12 +220,15 @@ export function render(container, store) {
 
   if (openMenuRoomId) {
     const closeOnOutsideClick = (e) => {
-      if (!e.target.closest('.room-menu-wrap')) {
-        openMenuRoomId = null;
-        document.removeEventListener('click', closeOnOutsideClick);
-        render(container, store);
-      }
+      if (e.target.closest('.room-menu-wrap')) return;
+      openMenuRoomId = null;
+      document.removeEventListener('click', closeOnOutsideClick);
+      // Redraw only if this page is still on screen
+      if (container.querySelector('.room-menu-wrap')) render(container, store);
     };
-    setTimeout(() => document.addEventListener('click', closeOnOutsideClick), 0);
+    outsideClickListener = closeOnOutsideClick;
+    setTimeout(() => {
+      if (outsideClickListener === closeOnOutsideClick) document.addEventListener('click', closeOnOutsideClick);
+    }, 0);
   }
 }

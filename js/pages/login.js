@@ -1,3 +1,4 @@
+import { playEnter } from '../transitions.js';
 import { icons } from '../icons.js';
 import { navigate } from '../router.js';
 import { showToast } from '../ui.js';
@@ -79,6 +80,7 @@ export function render(container, store) {
     btn.onclick = () => {
       authMode = btn.dataset.authMode;
       render(container, store);
+      playEnter(container);
     };
   });
 

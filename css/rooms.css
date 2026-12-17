@@ -231,6 +231,16 @@
 /* ========================================================================= */
 /* RESPONSIVE                                                                */
 /* ========================================================================= */
+/* ========================================================================= */
+/* MOBILE ROOMS HEADER (Hidden on Desktop)                                   */
+/* ========================================================================= */
+.rooms-mobile-heading {
+  display: none;
+}
+
+/* ========================================================================= */
+/* RESPONSIVE                                                                */
+/* ========================================================================= */
 @media (max-width: 1100px) {
   .rooms-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -239,12 +249,83 @@
 
 @media (max-width: 960px) {
   .rooms-page-bar {
-    margin-bottom: 18px;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
   }
-}
 
-@media (max-width: 640px) {
+  .rooms-mobile-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .rooms-mobile-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .rooms-mobile-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  .rooms-page-bar .btn {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    border-radius: 999px;
+  }
+
+  /* Keep 2-column grid on mobile */
   .rooms-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .room-card {
+    padding: 12px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+
+  .room-card-header {
+    gap: 4px;
+  }
+
+  .room-card-name {
+    font-size: 13.5px;
+  }
+
+  .room-card-count {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .room-card-media {
+    aspect-ratio: 1 / 1.05;
+    border-radius: 12px;
+  }
+
+  .room-live-pill {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .room-fallback-icon {
+    display: none;
+  }
+
+  .room-fallback-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
   }
 }

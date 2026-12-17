@@ -37,6 +37,7 @@ const CARBON_PAD_X = 24;
 
 let selectedMonthIdx = 6; // Default: Jul
 let selectedCarbonIdx = 3; // Default: 2024
+let mobileEnergyTab = 'overview'; // 'overview' | 'analytics'
 
 function formatRupiah(amount) {
   return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
@@ -87,9 +88,13 @@ function renderEnergyTempChart(data, activeIdx) {
   const activePt = tempPoints[activeIdx];
 
   // Keep tooltip pill inside SVG bounds
-  const pillW = 206;
+  // The chart scales down on small screens, so the label needs to be larger there
+  const isNarrow = window.innerWidth <= 960;
+  const fontSize = isNarrow ? 18 : 14;
+  const pillW = isNarrow ? 320 : 254;
+  const pillH = isNarrow ? 42 : 34;
   const pillX = Math.max(4, Math.min(W - pillW - 4, activePt.x - pillW / 2));
-  const pillY = Math.max(2, activePt.y - 42);
+  const pillY = Math.max(2, activePt.y - pillH - 14);
 
   return `
     <svg viewBox="0 0 ${W} ${H}" aria-label="Monthly Energy and Temperature Chart">
@@ -127,8 +132,8 @@ function renderEnergyTempChart(data, activeIdx) {
 
       <!-- Floating Tooltip Pill -->
       <g transform="translate(${pillX.toFixed(1)}, ${pillY.toFixed(1)})" style="pointer-events:none;">
-        <rect width="${pillW}" height="28" rx="14" fill="#FFFFFF" stroke="#E3DFD3" stroke-width="1"/>
-        <text x="${pillW / 2}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#2C302B">
+        <rect width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="#FFFFFF" stroke="#E3DFD3" stroke-width="1"/>
+        <text x="${pillW / 2}" y="${pillH / 2 + fontSize * 0.36}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#2C302B">
           ${active.month} · ${active.kwh} kWh · ${formatRupiah(active.cost)}
         </text>
       </g>
@@ -243,7 +248,9 @@ const clampIndex = (i, data) => Math.max(0, Math.min(data.length - 1, i));
 
 function setupEnergyDrag(container) {
   const wrap = container.querySelector('.energy-svg-wrap');
-  const [kwh, cost, temp] = container.querySelectorAll('.energy-stat-value');
+  // Desktop and mobile show the same three figures, in the same order
+  const isMobile = Boolean(container.querySelector('.energy-mobile-wrap'));
+  const [kwh, cost, temp] = container.querySelectorAll(isMobile ? '.energy-mobile-summary-val' : '.energy-stat-value');
 
   setupChartDrag(
     wrap,
@@ -257,7 +264,7 @@ function setupEnergyDrag(container) {
       selectedMonthIdx = idx;
       const month = MONTHLY_ENERGY_DATA[idx];
       wrap.innerHTML = renderEnergyTempChart(MONTHLY_ENERGY_DATA, idx);
-      kwh.textContent = `${month.kwh} kWh/month`;
+      kwh.textContent = `${month.kwh} kWh${isMobile ? '' : '/month'}`;
       cost.textContent = formatRupiah(month.cost);
       temp.textContent = `${month.temp} °C`;
     }
@@ -348,6 +355,22 @@ function renderDonutSvg(segments) {
   `;
 }
 
+// Mobile Overview / Analytics tabs
+function bindEnergyTabs(container, store) {
+  container.querySelectorAll('[data-energy-tab]').forEach((btn) => {
+    btn.onclick = () => {
+      const nextTab = btn.dataset.energyTab;
+      if (nextTab === mobileEnergyTab) return;
+      mobileEnergyTab = nextTab;
+      render(container, store);
+      // Only on a tab change, so toggling a room doesn't replay the animation
+      container
+        .querySelector('.energy-mobile-wrap')
+        .classList.add(nextTab === 'overview' ? 'enter-from-left' : 'enter-from-right');
+    };
+  });
+}
+
 export function render(container, store) {
   const state = store.getState();
   const activeMonth = MONTHLY_ENERGY_DATA[selectedMonthIdx] || MONTHLY_ENERGY_DATA[6];
@@ -357,6 +380,19 @@ export function render(container, store) {
   const liveWatts = runningDevices.reduce((sum, d) => sum + (d.watts || 0), 0);
   const breakdown = computeCategoryBreakdown(state.devices);
   const ecoScore = Math.max(45, Math.min(96, Math.round(100 - liveWatts / 18)));
+
+  if (window.innerWidth <= 960) {
+    renderMobileEnergy(container, store, {
+      state,
+      activeMonth,
+      activeCarbon,
+      runningDevices,
+      liveWatts,
+      breakdown,
+      ecoScore
+    });
+    return;
+  }
 
   container.innerHTML = `
     <div class="energy-grid">
@@ -534,4 +570,220 @@ export function render(container, store) {
       navigate('dashboard');
     };
   });
+}
+
+function renderMobileEnergy(container, store, data) {
+  const { state, activeMonth, runningDevices, liveWatts, breakdown, ecoScore } = data;
+  const isOverview = mobileEnergyTab === 'overview';
+
+  const tabsHtml = `
+    <div class="energy-mobile-tabs">
+      <button type="button" class="energy-mobile-tab ${isOverview ? 'is-active' : ''}" data-energy-tab="overview">Overview</button>
+      <button type="button" class="energy-mobile-tab ${!isOverview ? 'is-active' : ''}" data-energy-tab="analytics">Analytics</button>
+    </div>
+  `;
+
+  if (isOverview) {
+    container.innerHTML = `
+      <div class="energy-mobile-wrap">
+        ${tabsHtml}
+
+        <!-- Live Power Draw -->
+        <section class="energy-mobile-live-card">
+          <div class="energy-mobile-live-top">
+            <span class="energy-mobile-live-title">Live Power Draw</span>
+            <span class="energy-live-now-pill">
+              <span class="energy-live-now-dot"></span>
+              LIVE NOW
+            </span>
+          </div>
+
+          <div class="energy-mobile-live-body">
+            <div>
+              <div class="energy-mobile-watts-row">
+                <span class="energy-mobile-watts">${liveWatts} W</span>
+                <span class="energy-live-now-dot" style="width:9px;height:9px;"></span>
+              </div>
+              <div class="energy-mobile-live-sub">${runningDevices.length} devices currently running</div>
+              <div class="energy-mobile-delta-pill">↘ -12% vs last week</div>
+            </div>
+
+            <div class="energy-mobile-spark-col">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg width="96" height="28" viewBox="0 0 96 28" fill="none">
+                <path d="M2 22 C 12 20, 16 14, 26 16 C 36 18, 42 24, 52 14 C 60 6, 66 8, 74 18 C 80 24, 88 18, 94 16" stroke="#5A6B58" stroke-width="2" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Eco Efficiency + Quick Stats -->
+        <div class="energy-mobile-mid-grid">
+          <section class="card energy-mobile-eco-card">
+            <h3 class="card-title" style="font-size:14.5px;">Eco Efficiency</h3>
+            <div class="energy-mobile-donut-wrap">
+              ${renderDonutSvg(breakdown)}
+              <div class="energy-mobile-donut-center">
+                <span class="energy-mobile-donut-pct">${ecoScore}%</span>
+                <span class="energy-mobile-donut-lbl">Eco Efficiency</span>
+              </div>
+            </div>
+            <div class="energy-mobile-eco-legend">
+              <span><i class="legend-dot" style="background:#5A6B58;"></i>Cooling</span>
+              <span><i class="legend-dot" style="background:#D96B5B;"></i>Lighting</span>
+              <span><i class="legend-dot" style="background:#DF9A40;"></i>Appliances</span>
+            </div>
+          </section>
+
+          <section class="card energy-mobile-stats-card">
+            <h3 class="card-title" style="font-size:14.5px;">Quick Stats</h3>
+            <div class="energy-mobile-stat-box">
+              <span class="energy-mobile-stat-val">${formatRupiah(activeMonth.cost)}</span>
+              <span class="energy-mobile-stat-lbl">Estimated Cost</span>
+            </div>
+            <div class="energy-mobile-stat-box">
+              <span class="energy-mobile-stat-val">${activeMonth.temp} °C</span>
+              <span class="energy-mobile-stat-lbl">Avg Temp</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Active Rooms -->
+        <div class="energy-mobile-rooms-head">
+          <h3 class="card-title" style="font-size:15.5px;">Active Rooms</h3>
+          <button type="button" class="energy-mobile-add-room-btn" data-route="add-room">+ Add Room</button>
+        </div>
+
+        <div class="energy-mobile-rooms-grid">
+          ${state.rooms
+            .map((room) => {
+              const roomDevices = state.devices.filter((d) => d.roomId === room.id);
+              const activeDevs = roomDevices.filter((d) => d.isOn);
+              const roomWatts = activeDevs.reduce((sum, d) => sum + (d.watts || 0), 0);
+              const isOn = activeDevs.length > 0;
+
+              return `
+                <article class="energy-room-tile ${isOn ? '' : 'is-off'}" data-energy-open-room="${room.id}">
+                  <div class="energy-room-top">
+                    <span class="energy-room-state">${isOn ? 'ON' : 'OFF'}</span>
+                    <button
+                      type="button"
+                      class="toggle ${isOn ? 'is-on' : ''}"
+                      data-energy-toggle-room="${room.id}"
+                      role="switch"
+                      aria-checked="${isOn}"
+                      aria-label="Toggle all devices in ${room.name}"
+                    ></button>
+                  </div>
+                  <div class="energy-room-icon">${getRoomIconSvg(room.icon)}</div>
+                  <div class="energy-room-name">${room.name}</div>
+                  <div class="energy-room-sub">${activeDevs.length} devices · ${roomWatts}W</div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    bindEnergyTabs(container, store);
+
+    container.querySelectorAll('[data-energy-toggle-room]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const roomId = btn.dataset.energyToggleRoom;
+        store.update((s) => {
+          const targets = s.devices.filter((d) => d.roomId === roomId);
+          const next = !targets.some((d) => d.isOn);
+          targets.forEach((d) => (d.isOn = next));
+        });
+      };
+    });
+
+    container.querySelectorAll('[data-energy-open-room]').forEach((card) => {
+      card.onclick = (e) => {
+        if (e.target.closest('button')) return;
+        store.update((s) => {
+          s.selectedRoomId = card.dataset.energyOpenRoom;
+        });
+        navigate('dashboard');
+      };
+    });
+    return;
+  }
+
+  // Analytics Tab
+  container.innerHTML = `
+    <div class="energy-mobile-wrap">
+      ${tabsHtml}
+
+      <!-- Energy & Temperature -->
+      <section class="card energy-mobile-analytics-card">
+        <div class="energy-mobile-card-head">
+          <h3 class="card-title" style="font-size:15px;">Energy &amp; Temperature</h3>
+          <div class="energy-legend-row" style="gap:10px;font-size:11px;">
+            <span class="energy-legend-item"><span class="legend-dot" style="background:#5A6B58;"></span>Temperature</span>
+            <span class="energy-legend-item"><span class="legend-dot" style="background:#D96B5B;"></span>Energy</span>
+          </div>
+        </div>
+
+        <div class="energy-svg-wrap">
+          ${renderEnergyTempChart(MONTHLY_ENERGY_DATA, selectedMonthIdx)}
+        </div>
+
+        <div class="energy-mobile-summary-strip">
+          <div class="energy-mobile-summary-item">
+            <span class="energy-mobile-summary-val">${activeMonth.kwh} kWh</span>
+            <span class="energy-mobile-summary-lbl">Energy</span>
+          </div>
+          <div class="energy-mobile-summary-item">
+            <span class="energy-mobile-summary-val">${formatRupiah(activeMonth.cost)}</span>
+            <span class="energy-mobile-summary-lbl">Cost</span>
+          </div>
+          <div class="energy-mobile-summary-item">
+            <span class="energy-mobile-summary-val">${activeMonth.temp} °C</span>
+            <span class="energy-mobile-summary-lbl">Avg Temp</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Energy Breakdown (2x2 Grid) -->
+      <section class="card energy-mobile-analytics-card">
+        <h3 class="card-title" style="font-size:15px;">Energy Breakdown</h3>
+        <div class="energy-mobile-breakdown-grid">
+          ${breakdown
+            .map(
+              (seg) => `
+            <div class="energy-mobile-bd-item">
+              <div class="energy-mobile-bd-top">
+                <span>${seg.label}</span>
+                <span>${seg.pct}%</span>
+              </div>
+              <div class="energy-mobile-bd-track">
+                <div class="energy-mobile-bd-fill" style="width:${seg.pct}%;background:${seg.color};"></div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      </section>
+
+      <!-- Carbon Footprint CO2 -->
+      <section class="card energy-mobile-analytics-card">
+        <div class="energy-mobile-card-head">
+          <h3 class="card-title" style="font-size:15px;">Carbon Footprint CO₂</h3>
+          <span class="energy-carbon-pill">↘ -8.4% projected vs 2023</span>
+        </div>
+        <div class="carbon-svg-wrap">
+          ${renderCarbonChart(CARBON_YEARLY_DATA, selectedCarbonIdx)}
+        </div>
+      </section>
+    </div>
+  `;
+
+  bindEnergyTabs(container, store);
+
+  setupEnergyDrag(container);
+  setupCarbonDrag(container);
 }

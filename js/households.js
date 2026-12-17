@@ -38,7 +38,8 @@ export function toCloud(raw) {
   data.accounts.forEach((account) => delete account.password);
   if (data.homeData) return data;
 
-  const homes = data.homes || [];
+  const firstGuardianId = data.accounts.find((a) => a.role === 'guardian')?.id || data.accounts[0]?.id;
+  const homes = (data.homes || []).map((h) => ({ ...h, ownerId: h.ownerId || firstGuardianId }));
   const firstId = homes[0]?.id;
   return {
     homes,
@@ -99,7 +100,7 @@ export function commitView(cloud, view, userId, homeId) {
 }
 
 export function addHome(cloud, userId, home) {
-  cloud.homes.push(clone(home));
+  cloud.homes.push(clone({ ...home, ownerId: home.ownerId || userId }));
   cloud.homeData[home.id] = emptyHome();
   cloud.accounts.find((a) => a.id === userId).memberships[home.id] = 'guardian';
 }
@@ -125,4 +126,31 @@ export function acceptInvite(cloud, userId, code) {
     return homeId;
   }
   return null;
+}
+
+// Removes a member or co-guardian from a home (only allowed by the home's owner).
+export function removeMemberFromHome(cloud, actorId, homeId, targetAccountId) {
+  const home = cloud.homes.find((h) => h.id === homeId);
+  if (!home) return false;
+
+  // Fallback for older homes without ownerId: first guardian in that home
+  const ownerId =
+    home.ownerId ||
+    cloud.accounts.find((a) => a.memberships?.[homeId] === 'guardian')?.id;
+
+  if (actorId !== ownerId || targetAccountId === ownerId) return false;
+
+  const target = cloud.accounts.find((a) => a.id === targetAccountId);
+  if (!target || !target.memberships?.[homeId]) return false;
+
+  delete target.memberships[homeId];
+  if (target.lastHomeId === homeId) {
+    target.lastHomeId = Object.keys(target.memberships)[0] || null;
+  }
+
+  const data = cloud.homeData[homeId];
+  if (data?.permissions) {
+    delete data.permissions[targetAccountId];
+  }
+  return true;
 }

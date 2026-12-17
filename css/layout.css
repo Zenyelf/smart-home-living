@@ -402,3 +402,100 @@
 .app-shell.is-signed-out .page-content {
   margin: 0 auto;
 }
+
+/* ========================================================================= */
+/* MEMBER ROLE SHELL (Minimal, Distraction-Free Layout)                      */
+/* ========================================================================= */
+body.is-member-role .sidebar,
+body.is-member-role .topbar,
+body.is-member-role .mobile-bottom-nav {
+  display: none !important;
+}
+
+body.is-member-role .app-shell {
+  grid-template-columns: 1fr !important;
+}
+
+body.is-member-role .main-area {
+  margin-left: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+body.is-member-role .page-content {
+  padding: 16px 16px 24px !important;
+  max-width: 540px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Members have no top bar, so keep the back button on wide screens too */
+body.is-member-role .mobile-detail-header {
+  display: flex;
+}
+
+/* Emergency SOS banner */
+.sos-banner {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #C8412F;
+  color: #FFFFFF;
+  animation: sosBannerFlash 1s ease-in-out infinite;
+}
+
+.sos-banner[hidden],
+.sos-banner-btn[hidden] {
+  display: none;
+}
+
+.sos-banner-icon {
+  font-size: 28px;
+}
+
+.sos-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.sos-banner-title {
+  font-size: 16px;
+}
+
+.sos-banner-btn {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #C8412F;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+@keyframes sosBannerFlash {
+  50% {
+    background: #8F2417;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-banner {
+    animation: none;
+  }
+}
+
+/* CCTV needs more than the narrow member column on wide screens */
+.app-shell.is-member.is-sidebar-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell.is-member.is-sidebar-compact .page-content {
+  width: 100%;
+  max-width: 1280px;
+}

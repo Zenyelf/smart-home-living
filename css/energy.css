@@ -417,3 +417,358 @@
     flex: 0 0 calc((100% - 14px) / 2);
   }
 }
+
+/* ========================================================================= */
+/* MOBILE ENERGY USAGE: OVERVIEW & ANALYTICS (<= 960px)                      */
+/* ========================================================================= */
+.energy-mobile-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* stops the sliding tab content widening the page and shifting the bottom bar */
+  overflow-x: clip;
+}
+
+/* Top Overview / Analytics Segmented Switcher */
+.energy-mobile-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: #E7E3D9;
+}
+
+.energy-mobile-tab {
+  padding: 9px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.energy-mobile-tab.is-active {
+  background: var(--accent-primary);
+  color: #FFFFFF;
+}
+
+/* Overview: Live Power Draw Card */
+.energy-mobile-live-card {
+  background: #E2ECE1;
+  border: 1px solid #C8DAC6;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.energy-mobile-live-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.energy-mobile-live-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.energy-live-now-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.energy-live-now-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6BE272;
+}
+
+.energy-mobile-live-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.energy-mobile-watts-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.energy-mobile-watts {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.energy-mobile-live-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.energy-mobile-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FAF9F5;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.energy-mobile-spark-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--accent-primary);
+}
+
+/* Overview: Eco Efficiency + Quick Stats 2-Column Row */
+.energy-mobile-mid-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 12px;
+}
+
+.energy-mobile-eco-card,
+.energy-mobile-stats-card {
+  padding: 14px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.energy-mobile-donut-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
+}
+
+.energy-mobile-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.energy-mobile-donut-pct {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.energy-mobile-donut-lbl {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.energy-mobile-eco-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.energy-mobile-eco-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.energy-mobile-stat-box {
+  background: #F3F0E7;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.energy-mobile-stat-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.energy-mobile-stat-lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* Overview: Active Rooms Header & 2-Column Grid */
+.energy-mobile-rooms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.energy-mobile-add-room-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.energy-mobile-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.energy-mobile-rooms-grid .energy-room-tile {
+  min-width: 0;
+  width: 100%;
+  padding: 14px;
+  border-radius: 18px;
+}
+
+/* Analytics: Chart Card, 3-Stat Strip, 2x2 Breakdown, Carbon */
+.energy-mobile-analytics-card {
+  padding: 16px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.energy-mobile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.energy-mobile-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #F3F0E7;
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.energy-mobile-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.energy-mobile-summary-item + .energy-mobile-summary-item {
+  border-left: 1px solid #E2DDD2;
+}
+
+.energy-mobile-summary-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.energy-mobile-summary-lbl {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.energy-mobile-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.energy-mobile-bd-item {
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.energy-mobile-bd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.energy-mobile-bd-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #E8E5DC;
+  overflow: hidden;
+}
+
+.energy-mobile-bd-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.energy-carbon-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #E8EFE6;
+  color: var(--accent-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Slide and fade when switching between Overview and Analytics (mobile) */
+.energy-mobile-wrap.enter-from-left > :not(.energy-mobile-tabs) {
+  animation: energyTabIn 120ms ease both;
+  --tab-shift: -24px;
+}
+
+.energy-mobile-wrap.enter-from-right > :not(.energy-mobile-tabs) {
+  animation: energyTabIn 120ms ease both;
+  --tab-shift: 24px;
+}
+
+@keyframes energyTabIn {
+  from {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energy-mobile-wrap > * {
+    animation: none !important;
+  }
+}

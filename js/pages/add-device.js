@@ -27,6 +27,7 @@ const SIMULATED_SCAN_POOL = [
 ];
 
 let scanTimers = [];
+let mobileAddMode = 'scan'; // 'scan' | 'manual'
 
 function clearScanTimers() {
   scanTimers.forEach((t) => clearTimeout(t));
@@ -84,9 +85,21 @@ export function render(container, store) {
   const defaultRoomId = state.editingRoomId || state.selectedRoomId || state.rooms[0]?.id || '';
 
   container.innerHTML = `
-    <div class="room-form-grid">
+    <div class="room-form-grid add-device-grid is-mobile-${mobileAddMode}">
       <!-- LEFT CARD: MANUAL DEVICE INFORMATION -->
-      <section class="card room-form-card">
+      <section class="card room-form-card add-device-manual-card">
+        <button type="button" class="add-dev-back-scan" id="btn-back-to-scan">← Back to scan</button>
+
+        <div class="add-dev-mobile-banner">
+          <span class="add-dev-banner-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          </span>
+          <div>
+            <div class="add-dev-banner-title">Enter Device Manually</div>
+            <div class="add-dev-banner-sub">Add device details manually</div>
+          </div>
+        </div>
+
         <h2 class="form-section-title">Device Information</h2>
 
         <div class="field">
@@ -141,12 +154,26 @@ export function render(container, store) {
       </section>
 
       <!-- RIGHT CARD: SCAN NEARBY DEVICE (WI-FI) -->
-      <aside class="card room-form-card">
-        <div>
+      <aside class="card room-form-card add-device-scan-card">
+        <div class="add-dev-mobile-banner">
+          <span class="add-dev-banner-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <div>
+            <div class="add-dev-banner-title">Scan Nearby Devices</div>
+            <div class="add-dev-banner-sub">Find available devices automatically</div>
+          </div>
+        </div>
+
+        <div class="add-dev-desktop-head">
           <h2 class="form-section-title">Scan Nearby Device</h2>
           <p class="text-muted" id="scan-status-text" style="font-size:12px;margin-top:2px;">
             Searching for nearby Wi-Fi devices...
           </p>
+        </div>
+
+        <div class="add-dev-manual-trigger-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-enter-manually">Enter Manually</button>
         </div>
 
         <!-- Vibrating Radar Stage -->
@@ -312,6 +339,33 @@ export function render(container, store) {
     addedKeys.clear();
     runFakeWifiScan();
   };
+
+  // Mobile Scan <-> Manual toggle
+  const btnEnterManual = container.querySelector('#btn-enter-manually');
+  if (btnEnterManual) {
+    btnEnterManual.onclick = () => {
+      mobileAddMode = 'manual';
+      const grid = container.querySelector('.add-device-grid');
+      if (grid) {
+        grid.classList.remove('is-mobile-scan');
+        grid.classList.add('is-mobile-manual');
+      }
+      window.scrollTo(0, 0);
+    };
+  }
+
+  const btnBackScan = container.querySelector('#btn-back-to-scan');
+  if (btnBackScan) {
+    btnBackScan.onclick = () => {
+      mobileAddMode = 'scan';
+      const grid = container.querySelector('.add-device-grid');
+      if (grid) {
+        grid.classList.remove('is-mobile-manual');
+        grid.classList.add('is-mobile-scan');
+      }
+      window.scrollTo(0, 0);
+    };
+  }
 
   // Manual Connect Device
   container.querySelector('#btn-connect-device').onclick = () => {

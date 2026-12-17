@@ -374,3 +374,48 @@
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-lg);
 }
+
+/* ========================================================================= */
+/* MOBILE BOTTOM-SHEET OVERLAYS (<= 960px)                                   */
+/* ========================================================================= */
+@media (max-width: 960px) {
+  .overlay-root {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding: 26px 20px 28px;
+    border-bottom: none;
+    animation: sheetSlideUp 180ms ease;
+  }
+
+  /* Top grab handle on every mobile overlay */
+  .modal-card::before {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 4px;
+    border-radius: 999px;
+    background: #DCD8CE;
+    margin: -12px auto 16px;
+  }
+
+  .modal-close-btn {
+    top: 20px;
+    right: 18px;
+  }
+
+  @keyframes sheetSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

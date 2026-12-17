@@ -122,3 +122,68 @@ h1, h2, h3, h4, p {
   scroll-behavior: auto !important;
   scroll-snap-type: none !important;
 }
+
+/* Smooth change between pages and screens */
+.page-enter {
+  animation: pageEnter 200ms ease-out;
+}
+
+/* The phone's Scan <-> Enter Manually screens */
+@media (max-width: 960px) {
+  .add-device-grid.is-mobile-scan .add-device-scan-card,
+  .add-device-grid.is-mobile-manual .add-device-manual-card {
+    animation: pageEnter 200ms ease-out;
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .add-device-grid .room-form-card {
+    animation: none !important;
+  }
+}
+
+/* Switches, tabs, device cards and sliders glide to their new state */
+.toggle,
+.toggle::after,
+.settings-seg-btn,
+.room-tab,
+.device-pill,
+.device-tile,
+.intensity-item,
+.power-btn,
+.vslider-fill {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease,
+    opacity 220ms ease, transform 220ms ease, height 220ms ease;
+}
+
+/* The slider must follow the finger exactly while dragging */
+.vslider:active .vslider-fill {
+  transition: none;
+}
+
+/* Popups fade in */
+.overlay-root.is-open {
+  animation: pageEnter 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .toggle::after,
+  .vslider-fill,
+  .overlay-root.is-open {
+    transition: none;
+    animation: none;
+  }
+}
+
+.no-glide *,
+.no-glide *::after {
+  transition: none !important;
+}
